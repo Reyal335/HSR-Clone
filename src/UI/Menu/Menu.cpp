@@ -1,75 +1,83 @@
 #include "Menu.hpp"
 #include <ncurses/curses.h>
 #include <string>
-#include <array>
+#include <vector>
 #include <algorithm>
+#include <functional>
+#include "../Game/StartGame.hpp"
+
+struct MenuOption {
+    std::string name;
+    std::string description;
+    std::function<void()> action;
+};
 
 void Menu::displayMenu() {
     initscr();
     cbreak();
     noecho();
+    curs_set(0);
     keypad(stdscr, TRUE);
-    int height, dwidth, mwidth, start_y, mstart_x, dstartx;
-    height = 10;
-    dwidth = 35;
-    mwidth = 15;
-    start_y = mstart_x = 0;
-    dstartx = 20;
-    
 
-    WINDOW* menuwin = newwin(height, mwidth, start_y, mstart_x);
-    WINDOW* descwin = newwin(height, dwidth, start_y, dstartx);
+    const int height = 10, mwidth = 15, dwidth = 50;
+    WINDOW* menuwin = newwin(height, mwidth, 0, 0);
+    WINDOW* descwin = newwin(height, dwidth, 0, 20);
+    keypad(menuwin, TRUE);
     refresh();
 
-    box(menuwin, 0, 0);
-    box(descwin, 0, 0);
-
-    mvwprintw(descwin, 1, 1, "This is the description window");
-    wrefresh(descwin);
-
-
-    keypad(menuwin, true);
-
-    std::array<std::string, 4> choices = {"Start Game", "Characters", "Gacha", "Settings"};
-    int choice;
-    int highlight = 0;
     bool running = true;
 
-    while(running) {
-        for (int i = 0; i < choices.size(); i++) {
-            if (highlight == i)
-                wattron(menuwin, A_REVERSE);
-            mvwprintw(menuwin, i + 1, 1, "%s", choices[i].c_str());
+    std::vector<MenuOption> options = {
+        {"Start Game",
+         "Board the Astral Express and embark on your Trailblaze expedition.",
+         [] { StartGame game; game.displayWin(); }},   // <- your game's entry point
+        {"Characters", "Inspect your roster's Paths, Elements, and stats.", [] {}},
+        {"Gacha",      "Spend Star Rail Passes to initiate a Warp.",        [] {}},
+        {"Settings",   "Configure colors, text speed, and keybindings.",    [] {}},
+        {"Quit",       "Exit the game.",                                    [&] { running = false; }},
+    };
+
+    auto draw = [&](int highlight) {
+        werase(menuwin);
+        werase(descwin);
+        box(menuwin, 0, 0);
+        box(descwin, 0, 0);
+
+        for (int i = 0; i < (int)options.size(); i++) {
+            if (i == highlight) wattron(menuwin, A_REVERSE);
+            mvwprintw(menuwin, i + 1, 1, "%s", options[i].name.c_str());
             wattroff(menuwin, A_REVERSE);
         }
-        wmove(menuwin, 6, 1);
+        mvwprintw(descwin, 1, 1, "%s", options[highlight].description.c_str());
+
         wrefresh(menuwin);
-        choice = wgetch(menuwin);
-        switch (choice) {
+        wrefresh(descwin);
+    };
+
+    int highlight = 0;
+    while (running) {
+        draw(highlight);
+        int ch = wgetch(menuwin);
+        switch (ch) {
             case KEY_UP:
-                highlight = std::clamp(highlight - 1, 0, static_cast<int>(choices.size()) - 1);
-                wprintw(menuwin, "%s", choices[highlight].c_str());
-                // wprintw(menuwin, "dfsf");
+                highlight = std::max(highlight - 1, 0);
                 break;
             case KEY_DOWN:
-                highlight = std::clamp(highlight + 1, 0, static_cast<int>(choices.size()) - 1);
-                wprintw(menuwin, "%s", choices[highlight].c_str());
-                wclrtoeol(menuwin);
-                // wprintw(menuwin, "dfsf");
+                highlight = std::min(highlight + 1, (int)options.size() - 1);
                 break;
             case '\n':
             case '\r':
             case KEY_ENTER:
-                running = false;
+                clear();
+                refresh();               // wipe the screen for the next "screen"
+                options[highlight].action();
+                clear();
+                refresh();               // game returned: clean up before redrawing menu
                 break;
         }
-
-
     }
-    
-    wrefresh(menuwin);
 
-    getch();
-
+    delwin(menuwin);
+    delwin(descwin);
     endwin();
 }

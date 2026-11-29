@@ -1,6 +1,7 @@
 #pragma once
+#include "../Window.hpp"
 
-class Menu {
+class Menu : public Window {
 public:
     Menu() = default;
 
