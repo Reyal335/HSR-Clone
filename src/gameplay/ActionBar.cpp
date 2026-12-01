@@ -11,18 +11,18 @@ const std::deque<Entity*>& ActionBar::getQueue() {
 }
 
 void ActionBar::loadQueue(std::vector<std::unique_ptr<Character>>& characters, 
-    std::array<std::unique_ptr<Enemy>, 5>& enemies) {
+    std::array<std::unique_ptr<Enemy>, 5>& enemies, std::deque<Entity*>& entityActionBar) {
     // Load Characters
     for (const auto& character: characters) {
         if (character) {
-            queue.push_back(character.get());
+            entityActionBar.push_back(character.get());
         }
     }
 
     // Load Enemies
     for (const auto& enemy : enemies) {
         if (enemy) {
-            queue.push_back(enemy.get());
+            entityActionBar.push_back(enemy.get());
         }
        
     }

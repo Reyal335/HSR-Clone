@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <functional>
 #include "../Game/StartGame.hpp"
+#include "../Game/test/TestingEnvironment.hpp"
+#include "../Color/StartColors.hpp"
 
 struct MenuOption {
     std::string name;
@@ -12,11 +14,14 @@ struct MenuOption {
     std::function<void()> action;
 };
 
-void Menu::displayMenu() {
+void Menu::displayWin() {
     initscr();
     cbreak();
     noecho();
     curs_set(0);
+
+    initializeColors();
+
     keypad(stdscr, TRUE);
 
     const int height = 10, mwidth = 15, dwidth = 50;
@@ -34,6 +39,9 @@ void Menu::displayMenu() {
         {"Characters", "Inspect your roster's Paths, Elements, and stats.", [] {}},
         {"Gacha",      "Spend Star Rail Passes to initiate a Warp.",        [] {}},
         {"Settings",   "Configure colors, text speed, and keybindings.",    [] {}},
+        {"Test",   
+            "Run the test environment.",    
+            [] { TestingEnvironment test; test.displayWin(); }},
         {"Quit",       "Exit the game.",                                    [&] { running = false; }},
     };
 

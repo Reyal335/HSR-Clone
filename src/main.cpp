@@ -8,12 +8,13 @@
 #include "entities/Character.hpp"
 #include "UI/Menu/Menu.hpp"
 
+
 using namespace std;
 
 int cursesWindow() {
 
     Menu menu{};
-    menu.displayMenu();
+    menu.displayWin();
     return 0;
 }
 

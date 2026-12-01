@@ -40,6 +40,6 @@ void Enemy::setGameStats() {
     shield = 0;
 }
 
-void Enemy::takeTurn() {
+void Enemy::enemyTakeTurn() {
     std::cout << "do something";
 }

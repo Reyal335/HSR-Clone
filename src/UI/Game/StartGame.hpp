@@ -5,5 +5,5 @@ class StartGame : public Window {
 public:
     StartGame() = default;
 
-    void displayWin();
+    void displayWin() override;
 };

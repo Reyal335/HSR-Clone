@@ -40,6 +40,7 @@ void selectCase(WINDOW* window, int ch, int& schoice, int& pchoice,
             
             // game returned: clean up before redrawing menu
             break;
+        case 27 :
         case 'q':
         case 'Q':
             running = false;   // return to the menu

@@ -5,4 +5,6 @@
 class Stelle : public Character {
 public:
     Stelle(int id_);
+
+    void characterTakeTurn();
 };

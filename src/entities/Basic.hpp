@@ -1,20 +1,22 @@
 #pragma once
 #include <string>
-#include <utility>
+#include "CharacterEnums.hpp"
+#include "Ability.hpp"
 
 struct BattleContext;
 
+class Ability;
 class Enemy;
 
-class Basic{
-private:
-    std::string name;
-    std::string element;
-
+class Basic : public Ability {
 public:
-    Basic(std::string basicName, std::string basicElement)
-        : name(std::move(basicName)), element(std::move(basicElement)) {}
+    Basic(std::string basicName, Element basicElement, Scope basicScope)
+        : Ability(basicName, basicElement, basicScope) {}
 
     virtual ~Basic() = default;
     virtual void useBasic(BattleContext& battleContext) = 0;
+
+    std::string getName();
+    std::string getElement();
+    Scope getScope();
 };

@@ -48,6 +48,6 @@ void Character::setGameStats() {
     shield = 0;
 }
 
-void Character::takeTurn() {
+void Character::characterTakeTurn() {
     std::cout << "do something";
 }

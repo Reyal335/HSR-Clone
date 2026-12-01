@@ -5,5 +5,5 @@ class Menu : public Window {
 public:
     Menu() = default;
 
-    void displayMenu();
+    void displayWin() override;
 };

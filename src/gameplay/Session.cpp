@@ -2,9 +2,14 @@
 #include "ActionBar.hpp"
 #include "../entities/EnemyLineup.hpp"
 #include "../enemies/VoidRanger/VoidRanger.hpp"
+#include <utility>
+#include <vector>
+#include <deque>
+#include <memory>
 
 class EnemyLineup;
 class ActionBar;
+class Entity;
 
 // Gameplay Loop
 void Session::startSession(int nwaves, int nenemies) {
@@ -25,13 +30,26 @@ void Session::startSession(int nwaves, int nenemies) {
     // Gameplay loop of session
     for (auto& wave : waves) {
         ActionBar actionBar;
-        actionBar.loadQueue(characters, wave->getLineup());
-        actionBar.printQueue();
+        actionBar.loadQueue(characters, wave->getLineup(), entityActionBar);
         // Loops until enemy count is 0 for each wave
         // while (wave->getCount() != 0) {
 
         // }
 
-        wave->displayLineup();
+        // wave->displayLineup();
+        
     }
+
+
 }
+
+    const std::vector<std::unique_ptr<Character>>& Session::getCharacters() {
+        return characters;
+    };
+    const std::vector<std::unique_ptr<EnemyLineup>>& Session::getWaves() {
+        return waves;
+    };
+
+    const std::deque<Entity*>& Session::getEntityActionBar() {
+        return entityActionBar;
+    };

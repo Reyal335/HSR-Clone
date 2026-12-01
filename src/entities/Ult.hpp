@@ -2,17 +2,15 @@
 
 #include <string>
 #include "CharacterEnums.hpp"
+#include "Ability.hpp"
 
-class Ult{
-private:
-    std::string name;
-    Element element;
-    
+class Ult : public Ability {
+private:    
     int charge;
 
 public:
-    Ult(std::string Name_, Element Element_, int charge_)
-        : name(std::move(Name_)), element(std::move(Element_)), charge(std::move(charge_)) {}
+    Ult(std::string ultName, Element ultElement, Scope ultScope, int ultCharge)
+        : Ability(ultName, ultElement, ultScope), charge(std::move(ultCharge)) {}
 
     virtual ~Ult() = default;
     virtual void useUlt() = 0;

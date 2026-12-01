@@ -10,3 +10,7 @@ Stelle::Stelle(int id_)
     skill = createStelleSkill();
     setGameStats();
 }
+
+void Stelle::characterTakeTurn() {
+
+}

@@ -21,3 +21,9 @@ enum class Path {
     Abundance,
     Elation
 };
+
+enum class Scope {
+    Single,
+    Blast,
+    AOE
+};

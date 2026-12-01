@@ -40,7 +40,8 @@ public:
         int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_, int baseCrit_, int baseUltCharge_) 
         : name(std::move(name_)), element(std::move(element_)),
             baseHealth(std::move(baseHealth_)), baseAtk(std::move(baseAtk_)), baseDef(std::move(baseDef_)),
-            baseSpd(std::move(baseSpd_)), baseCrit(std::move(baseCrit_)), baseUltCharge(std::move(baseUltCharge_)), Entity(id_) {}
+            baseSpd(std::move(baseSpd_)), baseCrit(std::move(baseCrit_)), baseUltCharge(std::move(baseUltCharge_)), 
+            Entity(id_, name_) {}
 
     
     void getHealth() const;
@@ -62,6 +63,6 @@ public:
     void takeDamage(int damage);
     void heal(int heal);
 
-    void takeTurn() override;
+    void enemyTakeTurn();
 
 };

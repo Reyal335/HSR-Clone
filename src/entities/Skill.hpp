@@ -2,19 +2,17 @@
 
 #include <string>
 #include "CharacterEnums.hpp"
+#include "Ability.hpp"
 
 struct BattleContext;
 
-class Skill{
+class Skill : public Ability{
 private:
-    std::string name;
-    Element element;
-    
     int skillPoints;
 
 public:
-    Skill(std::string Name_, Element Element_, int skillPoints_)
-        : name(std::move(Name_)), element(std::move(Element_)), skillPoints(std::move(skillPoints_)) {}
+    Skill(std::string skillName, Element skillElement, Scope skillScope, int skillPoints_)
+        : Ability(skillName, skillElement, skillScope), skillPoints(std::move(skillPoints_)) {}
 
     virtual ~Skill() = default;
     virtual void useSkill(BattleContext& context) = 0;

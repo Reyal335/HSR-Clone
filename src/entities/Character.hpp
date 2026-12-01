@@ -2,7 +2,6 @@
 #include <string>
 #include <memory>
 #include <vector>
-#include <iostream>
 #include "Skill.hpp"
 #include "Basic.hpp"
 #include "Passive.hpp"
@@ -18,7 +17,6 @@ class Entity;
 
 class Character : public Entity {
 protected:
-    std::string name;
     Path path;
     Element element;
 
@@ -42,9 +40,9 @@ protected:
 public:
     Character(int id, std::string name_, Path path_, Element element_,
         int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_, int baseCrit_, int baseUltCharge_) 
-        : name(std::move(name_)), path(std::move(path_)), element(std::move(element_)),
+        : path(std::move(path_)), element(std::move(element_)),
             baseHealth(baseHealth_), baseAtk(baseAtk_), baseDef(baseDef_),
-            baseSpd(baseSpd_), baseCrit(baseCrit_), baseUltCharge(baseUltCharge_), Entity(id) {}
+            baseSpd(baseSpd_), baseCrit(baseCrit_), baseUltCharge(baseUltCharge_), Entity(id, name_) {}
 
     void takeDamage(int damage);
 
@@ -63,7 +61,11 @@ public:
         }
     }
 
-    void takeTurn() override;
+    
+    virtual ~Character() = default;
+    virtual void characterTakeTurn();
+
+    // Display all skills for the UI and the appropriate states
 
     // Passives activators for listeners
 
