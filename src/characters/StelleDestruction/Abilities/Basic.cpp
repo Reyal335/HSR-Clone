@@ -27,7 +27,7 @@ public:
                 auto& target = battleContext.allEnemies[index];
                 if (!target) continue;
                 std::cout << "> Dealt " << casterAtk << " damage to " << target->getName() << "!";
-                target->takeDamage(casterAtk);
+                target->takeDamage(casterAtk * .62);
             }
         }
 };

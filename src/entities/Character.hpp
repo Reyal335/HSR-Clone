@@ -20,6 +20,8 @@ class Character : public Entity {
 protected:
     Path path;
     Element element;
+    
+    int level;
 
     // UI display stats
     int baseHealth, baseAtk, baseDef, baseSpd, baseCrit, baseUltCharge;

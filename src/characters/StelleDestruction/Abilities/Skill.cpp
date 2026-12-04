@@ -18,7 +18,10 @@ public:
         1) {}
 
     void useSkill(BattleContext& battleContext) {
-
+        for (auto& target : battleContext.Targets) {
+            int atk = battleContext.caster->getAtk();
+            battleContext.allEnemies[target]->takeDamage(atk);
+        }
     }
 };
 

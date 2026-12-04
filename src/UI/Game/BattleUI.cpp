@@ -9,6 +9,7 @@
 #include "../../entities/Entity.hpp"
 #include "../../helpers/magic_enum.hpp"
 #include "../../entities/EnemyLineup.hpp"
+#include "../Color/StartColors.hpp"
 
 // Battle screen layout:
 //
@@ -39,13 +40,28 @@ constexpr int MAX_SP          = 5;
 constexpr const char* ALLY_CURSOR  = "►";
 constexpr const char* ENEMY_CURSOR = "▲";
 
-// Draws "HP [████░░░░]" at (y, x).
+// Ally HP goes green -> yellow (half or less) -> red (quarter or less).
+short allyHpColor(int cur, int max) {
+    if (cur * 4 <= max) return BAR_HP_LOW;
+    if (cur * 2 <= max) return BAR_HP_MID;
+    return BAR_HP_HIGH;
+}
+
+// Draws "HP [████░░░░]" at (y, x), with the filled part in the given color pair.
 void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width,
-             const char* fill = "█") {
+             short color, const char* fill = "█") {
     int filled = (max > 0) ? (cur * width) / max : 0;
     mvwprintw(win, y, x, "%s [", label);
     for (int i = 0; i < width; i++) {
-        waddstr(win, i < filled ? fill : "░");
+        if (i < filled) {
+            wattron(win, COLOR_PAIR(color));
+            waddstr(win, fill);
+            wattroff(win, COLOR_PAIR(color));
+        } else {
+            wattron(win, A_DIM);
+            waddstr(win, "░");
+            wattroff(win, A_DIM);
+        }
     }
     waddch(win, ']');
 }
@@ -148,8 +164,8 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
             auto* waveEnemy = currentWave[i].get();
             auto stats = waveEnemy->getGameStats();
             mvwprintw(enemywin, 2, x, "%.15s", waveEnemy->getName().c_str());
-            drawBar(enemywin, 3, x, "HP", stats["health"], stats["maxHealth"], 10);   // TODO: real HP
-            drawBar(enemywin, 4, x, "TG", 5, 10, 10);   // TODO: real toughness
+            drawBar(enemywin, 3, x, "HP", stats["health"], stats["maxHealth"], 10, BAR_ENEMY_HP);   // TODO: real HP
+            drawBar(enemywin, 4, x, "TG", 5, 10, 10, BAR_TOUGHNESS);   // TODO: real toughness
             mvwprintw(enemywin, 5, x, "Weak: PHY ICE"); // TODO: real weaknesses
             if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
                 targets.insert(i);
@@ -172,8 +188,9 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
             mvwprintw(partywin, 2, x + 2, "%.15s", characters[i]->getName().c_str());
             wattroff(partywin, COLOR_PAIR(pair));
 
-            drawBar(partywin, 3, x, "HP", 10, 10, 10);   // TODO: real HP
-            drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10, "▓");   // TODO: real energy
+            drawBar(partywin, 3, x, "HP", 10, 10, 10, allyHpColor(10, 10));   // TODO: real HP
+            drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10,
+                    DEMO_ENERGY[i] >= DEMO_ENERGY_MAX ? BAR_ENERGY_FULL : BAR_ENERGY, "▓");   // TODO: real energy
 
             bool ultReady = DEMO_ENERGY[i] >= DEMO_ENERGY_MAX;
             mvwprintw(partywin, 6, x, "[%d] ULT %s", i + 1, ultReady ? "READY" : "--");
@@ -257,6 +274,8 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
     // Each character loop
     while (!endTurn) {
         int ch = wgetch(actionwin);
+
+        // implement dedicated function characterChoice()
         switch(ch) {
             case KEY_RIGHT:
                 cursor = std::min(cursor + 1, (int)currentWave.size() - 1);
@@ -285,6 +304,9 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
                 switch (abilityHighlight) {
                     case 0:
                         character->performBasic(battleContext);
+                        break;
+                    case 1:
+                        character->performSkill(battleContext);
                         break;
                 }
                 break;               
