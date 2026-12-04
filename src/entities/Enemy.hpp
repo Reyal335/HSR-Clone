@@ -27,9 +27,8 @@ protected:
     int maxHealth, health, atk, def, spd, crit, shield, ultCharge;
     
     // Enemy Abilities
-    std::unique_ptr<Basic> basic;
-    std::unique_ptr<Passive> passive;
-    std::unique_ptr<Skill> skill;
+    std::unique_ptr<Passive> passive = nullptr;
+    std::vector<std::unique_ptr<Skill>> skills;
     std::unique_ptr<Ult> ult;   
 
     // Enemy Buffs/Debuffs
@@ -50,14 +49,6 @@ public:
     std::string getName() const;
 
     void setGameStats();
-
-    // Outgoing actions
-    void performBasic(BattleContext& battleContext) {
-        if (basic) {
-            basic->useBasic(battleContext);
-        }
-    }
-
 
     // Incoming actions
     void takeDamage(int damage);

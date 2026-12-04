@@ -1,5 +1,12 @@
 #pragma once
 
+enum class AbilityType {
+    Basic,
+    Skill,
+    Ultimate,
+    EnemyUltimate
+};
+
 enum class Element {
     Fire,
     Physical,
@@ -25,5 +32,7 @@ enum class Path {
 enum class Scope {
     Single,
     Blast,
+    Enhance,
+    Charge,
     AOE
 };

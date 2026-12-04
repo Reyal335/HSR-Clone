@@ -32,6 +32,7 @@ public:
 
     const std::vector<std::unique_ptr<Character>>& getCharacters();
     const std::vector<std::unique_ptr<EnemyLineup>>& getWaves();
-
+    EnemyLineup* getWaveNow();
+    void setNextWave();
     const std::deque<Entity*>& getEntityActionBar();
 };

@@ -6,7 +6,7 @@
 #include <algorithm>
 
 std::vector<std::string> characters = {
-    "Stelle",
+    "StelleDestruction",
     "March 7th",
     "Dan Heng",
     "Natasha",
@@ -176,7 +176,6 @@ void StartGame::displayWin() {
 
         // runs another loop after wgetch
         if (mode == "select") {
-            mvwprintw(selectwin, sHeight - 2, 1, "what thef uck");
             int ch = wgetch(selectwin);
             selectCase(selectwin, ch, schoice, pchoice, shighlight, mode, running, selected);
         } else {

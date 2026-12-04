@@ -1,0 +1,44 @@
+SQLite for database
+
+Menu
+___________________________________________________________
+                               ____________________________
+~~Start Game~~                     | Begin you adventure      | => Changes dependin on selected
+Characters                     | Experience the story     |
+Gacha                          |                          |
+Settings                       |                          |
+
+
+
+Characters
+__________________________     ____________________________
+|Characters              |     |*Selected Character Name* |
+|________________________|     |			  |
+|Stelle                  |     |                          |
+|March 7th               |     |                          |
+|Dan Heng                |     |                          |
+|Natasha                 |     |                          |
+|Aventurine              |     |                          |
+|________________________|     |                          |
+
+g++ -std=c++17 $(find src -name '*.cpp') -o program.exe -lncursesw && ./program.exe
+
+Health calculation
+health bar is 10 apos 
+
+[##########]
+
+each bar represents a 10th of the maximum health
+[########--] 
+Max health 50
+8 bars x 5 (10% of max hp) = 40 hp
+
+calculation to get bars per health
+current Health / units (10% of max hp)
+
+8 Bars = 50 - 40
+
+
+
+
+

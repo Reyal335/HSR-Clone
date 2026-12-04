@@ -4,6 +4,7 @@
 #include <vector>
 #include <algorithm>
 #include <functional>
+#include <clocale>
 #include "../Game/StartGame.hpp"
 #include "../Game/test/TestingEnvironment.hpp"
 #include "../Color/StartColors.hpp"
@@ -15,6 +16,7 @@ struct MenuOption {
 };
 
 void Menu::displayWin() {
+    setlocale(LC_ALL, ".UTF-8");   // must come before initscr() so ncurses can draw UTF-8
     initscr();
     cbreak();
     noecho();

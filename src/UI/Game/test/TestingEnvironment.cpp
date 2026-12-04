@@ -1,96 +1,185 @@
 #include "TestingEnvironment.hpp"
+#include "../BattleUI.hpp"
 #include <ncurses/curses.h>
-#include "../../../characters/Stelle/Stelle.hpp"
+#include "../../../characters/StelleDestruction/StelleDestruction.hpp"
+#include "../../../characters/March7thPres/March7thPres.hpp"
+#include "../../../characters/DanHengHunt/DanHengHunt.hpp"
+#include "../../../characters/Natasha/Natasha.hpp"
 #include "../../../gameplay/Session.hpp"
+#include "../../../gameplay/BattleContext.hpp"
+#include <string>
+#include <sstream>
+#include <unordered_set>
+#include <tuple>
 #include <vector>
+#include "../../../entities/Entity.hpp"
 #include "../../../entities/Character.hpp"
+#include "../../../entities/CharacterEnums.hpp"
 
-// Game UI
 
+// Battle screen layout:
+//
+//  +- TURN ORDER -+-- ENEMIES -----------------------------+
+//  |              |   slot 0..4: name / HP / TG / Weak / ^^^ |
+//  |              +-- PARTY -------------------------------+
+//  |              |   name / HP / EN / [n] ULT               |
+//  |              +-- ACTION ------------------------------+
+//  |              |   [Q] Basic [E] Skill ...        SP: * * |
+//  +--------------+----------------------------------------+
+//
+// The LOG panel isn't drawn yet; it will go in as one more window below PARTY.
+namespace {
+
+constexpr int TURN_W   = 22;
+constexpr int MAIN_W   = 84;
+constexpr int ENEMY_H  = 9;
+constexpr int PARTY_H  = 9;
+constexpr int ACTION_H = 3;
+constexpr int TOTAL_H  = ENEMY_H + PARTY_H + ACTION_H;
+
+constexpr int ENEMY_SLOT_W = 16;   // 5 enemy slots across the ENEMIES panel
+constexpr int PARTY_SLOT_W = 20;   // up to 4 party members across the PARTY panel
+constexpr int SLOT_X0      = 3;    // left padding inside the panels
+
+// ---- Placeholder stats ------------------------------------------------------
+// TODO: replace once Character/Enemy expose max HP, energy, toughness and
+// weaknesses. (Their getHealth() prints straight to std::cout, so it can't be
+// called while ncurses owns the screen.)
+constexpr int DEMO_ENERGY[4]  = {6, 10, 3, 0};
+constexpr int DEMO_ENERGY_MAX = 10;
+constexpr int DEMO_SP         = 3;
+constexpr int MAX_SP          = 5;
+
+// Draws "HP [####----]" at (y, x).
+void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width) {
+    int filled = (max > 0) ? (cur * width) / max : 0;
+    mvwprintw(win, y, x, "%s [", label);
+    for (int i = 0; i < width; i++) {
+        waddch(win, i < filled ? '#' : '-');
+    }
+    waddch(win, ']');
+}
+
+// Screen columns a UTF-8 string takes up (continuation bytes don't count).
+int columns(const std::string& text) {
+    int count = 0;
+    for (unsigned char c : text) {
+        if ((c & 0xC0) != 0x80) count++;
+    }
+    return count;
+}
+
+// Prints text starting at (y, x), breaking lines between words so it stays
+// inside the window border.
+void drawWrapped(WINDOW* win, int y, int x, const std::string& text) {
+    const int width   = getmaxx(win) - x - 2;   // keep a gap before the right border
+    const int lastRow = getmaxy(win) - 2;       // last row above the bottom border
+
+    std::istringstream words(text);
+    std::string word, line;
+    while (y <= lastRow && words >> word) {
+        if (!line.empty() && columns(line) + 1 + columns(word) > width) {
+            mvwprintw(win, y++, x, "%s", line.c_str());
+            line.clear();
+        }
+        if (!line.empty()) line += ' ';
+        line += word;
+    }
+    if (y <= lastRow) mvwprintw(win, y, x, "%s", line.c_str());
+}
+
+// Clears a window, draws its border and puts the title in the top edge.
+void drawPanel(WINDOW* win, const char* title) {
+    werase(win);
+    box(win, 0, 0);
+    mvwprintw(win, 0, 2, " %s ", title);
+}
+
+enum class Mode {
+    NORMAL,
+    TARGETING,
+};
+
+enum class Panel {
+    TURNORDER,
+    ACTION
+};
+
+} // namespace
 
 void TestingEnvironment::displayWin() {
-    // Characters Pool Window
-    const int eHeight = 13, eWidth = 120, eYstart = 0, eXstart = 40;
-    WINDOW* enemywin = newwin(eHeight, eWidth, eYstart, eXstart);
+    std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(1);
+    std::unique_ptr<March7thPres> march = std::make_unique<March7thPres>(2);
+    std::unique_ptr<DanHengHunt> danheng = std::make_unique<DanHengHunt>(3);
+    std::unique_ptr<Natasha> natasha = std::make_unique<Natasha>(4);
 
-    // Character Select Window
-    const int cHeight = 13, cWidth = 120, cYstart = eHeight + 2, cXstart = 40;
-    WINDOW* characterwin = newwin(cHeight, cWidth, cYstart, cXstart);
-
-    const int aHeight = 13, aWidth = 25, aYstart = 0, aXstart = 2;
-    WINDOW* abilitywin = newwin(aHeight, aWidth, aYstart, aXstart);
-
-    std::unique_ptr<Stelle> stelle = std::make_unique<Stelle>(1);
 
     std::vector<std::unique_ptr<Character>> roster;
     roster.push_back(std::move(stelle));
+    roster.push_back(std::move(march));
+    roster.push_back(std::move(danheng));
+    roster.push_back(std::move(natasha));
 
+    /*
+        Session properties
+        std::vector<std::unique_ptr<Character>> characters;
+        std::vector<std::unique_ptr<Enemy>> enemies;
+        std::vector<std::unique_ptr<EnemyLineup>> waves;
+
+        std::deque<Entity*> entityActionBar;
+
+        size_t waveNow = 0;
+        int currentId = 0;
+    
+    */
+
+    // Create Session
     Session session{std::move(roster)};
-    session.startSession(1, 2);    
+    session.startSession(1, 2);
+
+    BattleUI battleUI{session};
 
     bool running = true;
+    Mode modeNow = Mode::NORMAL;
+
+    // Enemy slot (0-4) the ^^^ marker sits under. Starts on the first occupied slot;
+    // the A/D target keys will move it later.
+    int target = 2;
+    // {
+    //     const auto& firstWave = session.getWaves()[0]->getLineup();
+    //     while (target < (int)firstWave.size() && !firstWave[target]) target++;
+    // }
+
+    // loop each character turn, different from keybaord loops
+    bool endTurn = false;
+    // Action Bar
+    auto actionBar = session.getEntityActionBar();
+    // Always first character first for testing
+    auto entity = actionBar[0];
+    auto character = dynamic_cast<Character*>(entity);
+    auto enemy = dynamic_cast<Enemy*>(entity);
+    // If game is done
+    bool gameDone = false;
+
+    // Default to Basic when game start
+    int abilityHighlight = 0; 
+    auto currentAbility = character->getBasicInfo();
 
 
-    auto draw = [&]() {
-        werase(enemywin);
-        werase(characterwin);
-        werase(abilitywin);
-
-        box(enemywin, 0, 0);
-        box(characterwin, 0, 0);
-        box(abilitywin, 0, 0);
-
-        const auto& characters = session.getCharacters();
-        const auto& waves = session.getWaves();
-        const auto& entityActionBar = session.getEntityActionBar();
-        // Display Characters 
-
-        int cIndent = 8;
-        int eIndent = 8;
-        mvwprintw(enemywin, 1, 8, "Go fuck yourself");
-        for (int i = 0; i < characters.size(); i++) {
-            
-            mvwprintw(characterwin, 3, cIndent, "%s", characters[i]->getName().c_str());
-            cIndent += 20;
-        }
-        // Display Waves
-        // A vector of Enemy Lineup (class where we need to call getLineup)
-        // Only one enemy lineup per wave with be shown in a given amount of time
-        const auto& currentWave = waves[0]->getLineup();
-        for(int i = 0; i < currentWave.max_size(); i++) {
-            if (currentWave[i]) {
-                mvwprintw(enemywin, 3, eIndent, "%s", currentWave[i]->getName().c_str());
-            } else {
-                mvwprintw(enemywin, 3, eIndent, "[    ]");
-            }
-            eIndent += 20;
-        }
-
-        // Display Acttion Bar
-        for (int i = 0; i < entityActionBar.size(); i++) {
-            if (auto* character = dynamic_cast<Character*>(entityActionBar[i])) {
-                int pair = character ? static_cast<int>(character->getElement()) + 1 : 0;
-                wattron(abilitywin, COLOR_PAIR(pair));
-                mvwprintw(abilitywin, i + 1, 1, "%s", entityActionBar[i]->getName().c_str());
-                wattroff(abilitywin, COLOR_PAIR(pair));
-            } else {
-                mvwprintw(abilitywin, i + 1, 1, "%s", entityActionBar[i]->getName().c_str());
-            }
-            
-        }
-
-        wrefresh(enemywin);
-        wrefresh(characterwin);
-        wrefresh(abilitywin);
-    };
+    // Whole Game Process
     while (running) {
-        draw();        
+        // Action Queue will happen here
+        
+        /// Loop per character turn
+        battleUI.battleWin(entity, abilityHighlight, target, 
+            endTurn, currentAbility);
+        // Continues or ends the game loop
+        // Some check if there are still enemies left
+        if (!gameDone) {
+            // Loop the deque
 
-        int ch = getch();
-    }
+            running = true;
+        } else { running = false; }
+    }        
 
-
-    delwin(enemywin);
-    delwin(characterwin);
-    delwin(abilitywin);
 }

@@ -62,7 +62,7 @@ void EnemyLineup::placeEnemy(std::unique_ptr<Enemy> newEnemy) {
 }
 
 bool EnemyLineup::isOccupied(int iIndex) {
-    if (iIndex > 0 && iIndex < NUM_SLOTS) {
+    if (iIndex >= 0 && iIndex < NUM_SLOTS) {
         if (slots[static_cast<size_t>(iIndex)] != nullptr) {
             return true;
         } else return false;

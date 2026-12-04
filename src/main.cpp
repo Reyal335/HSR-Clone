@@ -1,8 +1,8 @@
 #include <iostream> 
 #include <ncurses\curses.h>
 #include <windows.h>
-#include "characters/Stelle/Stelle.hpp"
-#include "enemies/VoidRanger/VoidRanger.hpp"
+#include "characters/StelleDestruction/StelleDestruction.hpp"
+#include "enemies/VoidReaver/VoidReaver.hpp"
 #include "gameplay/Session.hpp"
 #include <vector>
 #include "entities/Character.hpp"
@@ -21,8 +21,8 @@ int cursesWindow() {
 int test() {
 
 
-    std::unique_ptr<Stelle> stelle = std::make_unique<Stelle>(1);
-    // std::cout << "Stelle encounters a voidranger! " << std::endl;
+    std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(1);
+    // std::cout << "StelleDestruction encounters a voidranger! " << std::endl;
 
     // std::cout << stelle->getName();
     // stelle->getHealth();

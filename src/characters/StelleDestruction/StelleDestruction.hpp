@@ -2,9 +2,9 @@
 
 #include "../../entities/Character.hpp"
 
-class Stelle : public Character {
+class StelleDestruction : public Character {
 public:
-    Stelle(int id_);
+    StelleDestruction(int id_);
 
     void characterTakeTurn();
 };

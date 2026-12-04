@@ -1,7 +1,7 @@
 #include "Session.hpp"
 #include "ActionBar.hpp"
 #include "../entities/EnemyLineup.hpp"
-#include "../enemies/VoidRanger/VoidRanger.hpp"
+#include "../enemies/VoidReaver/VoidReaver.hpp"
 #include <utility>
 #include <vector>
 #include <deque>
@@ -18,8 +18,8 @@ void Session::startSession(int nwaves, int nenemies) {
     for (int i = 1; i <= nwaves; i++) {
         std::unique_ptr<EnemyLineup> enemyLineup = std::make_unique<EnemyLineup>();
         for (int e = 0; e < nenemies; e++) {
-            std::unique_ptr<VoidRanger> voidRanger = std::make_unique<VoidRanger>(currentId);
-            enemyLineup->placeEnemy(std::move(voidRanger));
+            std::unique_ptr<VoidReaver> voidReaver = std::make_unique<VoidReaver>(currentId);
+            enemyLineup->placeEnemy(std::move(voidReaver));
         }
         waves.push_back(std::move(enemyLineup));
     }
@@ -49,6 +49,14 @@ void Session::startSession(int nwaves, int nenemies) {
     const std::vector<std::unique_ptr<EnemyLineup>>& Session::getWaves() {
         return waves;
     };
+
+    EnemyLineup* Session::getWaveNow() {
+        return waves[waveNow].get();
+    }
+
+    void Session::setNextWave() {
+        waveNow++;
+    }
 
     const std::deque<Entity*>& Session::getEntityActionBar() {
         return entityActionBar;

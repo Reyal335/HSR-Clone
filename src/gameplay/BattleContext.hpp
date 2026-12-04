@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include <string>
+#include <unordered_set>
 #include "Cursor.hpp"
 #include "../entities/Enemy.hpp"
 #include "../entities/Character.hpp"
@@ -19,12 +19,12 @@ struct BattleContext {
     EnemyLineup& allEnemies;
     std::vector<Character*> allAllies;
 
+    std::unordered_set<int> blastTargets;
     /**  Cursor - Goes 0-4, Default -> [2]
                      V
         []  [o]  ([O])  [o]  []
                         v  
         []  []  []  [o]  ([O]) **/
-    size_t cursor = 2;
 
 };
 

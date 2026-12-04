@@ -2,7 +2,7 @@
 
 #include "../../entities/Enemy.hpp"
 
-class VoidRanger : public Enemy {
+class VoidReaver : public Enemy {
 public:
-    VoidRanger(int id_);
+    VoidReaver(int id_);
 };

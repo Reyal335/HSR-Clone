@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 #include "Skill.hpp"
 #include "Basic.hpp"
@@ -61,6 +62,25 @@ public:
         }
     }
 
+    Basic* getBasicInfo () {
+        if (basic) {
+            return basic.get();
+        }
+        return nullptr;
+    }
+
+    void performSkill(BattleContext& battleContext) {
+        if (skill) {
+            skill->useSkill(battleContext);
+        }
+    }
+
+    Skill* getSkillInfo () {
+        if (skill) {
+            return skill.get();
+        }
+        return nullptr;
+    }
     
     virtual ~Character() = default;
     virtual void characterTakeTurn();

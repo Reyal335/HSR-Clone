@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 project(MyProject)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 add_executable(MyProject ${PROJECT_SOURCES})
 target_include_directories(MyProject PRIVATE src)
