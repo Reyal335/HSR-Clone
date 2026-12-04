@@ -13,7 +13,7 @@
 // Battle screen layout:
 //
 //  +- TURN ORDER -+-- ENEMIES -----------------------------+
-//  |              |   slot 0..4: name / HP / TG / Weak / ^^^ |
+//  |              |   slot 0..4: name / HP / TG / Weak / ▲   |
 //  |              +-- PARTY -------------------------------+
 //  |              |   name / HP / EN / [n] ULT               |
 //  |              +-- ACTION ------------------------------+
@@ -35,12 +35,17 @@ constexpr int DEMO_ENERGY_MAX = 10;
 constexpr int DEMO_SP         = 3;
 constexpr int MAX_SP          = 5;
 
-// Draws "HP [####----]" at (y, x).
-void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width) {
+// Cursor glyphs. UTF-8 strings, so draw them with mvwprintw/waddstr (not waddch).
+constexpr const char* ALLY_CURSOR  = "►";
+constexpr const char* ENEMY_CURSOR = "▲";
+
+// Draws "HP [████░░░░]" at (y, x).
+void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width,
+             const char* fill = "█") {
     int filled = (max > 0) ? (cur * width) / max : 0;
     mvwprintw(win, y, x, "%s [", label);
     for (int i = 0; i < width; i++) {
-        waddch(win, i < filled ? '#' : '-');
+        waddstr(win, i < filled ? fill : "░");
     }
     waddch(win, ']');
 }
@@ -142,9 +147,9 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
             drawBar(enemywin, 4, x, "TG", 5, 10, 8);   // TODO: real toughness
             mvwprintw(enemywin, 5, x, "Weak: PHY ICE"); // TODO: real weaknesses
             if (target == i && ability->getScope() == Scope::Single) {
-                mvwprintw(enemywin, 6, x + 5, "^^^");
+                mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
             } else if (ability->getScope() == Scope::Blast && ((target == i) || (target - 1 == i) || (target + 1 == i))) {
-                mvwprintw(enemywin, 6, x + 5, "^^^");
+                mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
             }
         }
 
@@ -154,14 +159,14 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
             int x = SLOT_X0 + i * PARTY_SLOT_W;
             bool isActive = (active == characters[i].get());
 
-            mvwprintw(partywin, 2, x, "%s", isActive ? ">" : " ");
+            mvwprintw(partywin, 2, x, "%s", isActive ? ALLY_CURSOR : " ");
             int pair = static_cast<int>(characters[i]->getElement()) + 1;
             wattron(partywin, COLOR_PAIR(pair));
             mvwprintw(partywin, 2, x + 2, "%.15s", characters[i]->getName().c_str());
             wattroff(partywin, COLOR_PAIR(pair));
 
             drawBar(partywin, 3, x, "HP", 10, 10, 10);   // TODO: real HP
-            drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10);   // TODO: real energy
+            drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10, "▓");   // TODO: real energy
 
             bool ultReady = DEMO_ENERGY[i] >= DEMO_ENERGY_MAX;
             mvwprintw(partywin, 6, x, "[%d] ULT %s", i + 1, ultReady ? "READY" : "--");
@@ -236,17 +241,19 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
         int ch = wgetch(actionwin);
         switch(ch) {
             case KEY_RIGHT:
-                highlight = std::min(highlight + 1, (int)buttons.size() - 1);
+                target = std::min(target + 1, (int)currentWave.size() - 1);
                 break;
             case KEY_LEFT:
-                highlight = std::max(0, highlight - 1);
+                target = std::max(0, target - 1);
                 break;
             case 'Q':
             case 'q':
+                ability = character->getBasicInfo();
                 highlight = 0;
                 break;
             case 'E':
             case 'e':
+                ability = character->getSkillInfo();
                 highlight = 1;
                 break;
             // The enter key pressed
@@ -255,10 +262,10 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
             case KEY_ENTER:
                 switch (highlight) {
                     case 0:
-                        ability = character->getBasicInfo();
+                        
                         break;
                     case 1:
-                        ability = character->getSkillInfo();
+                        
                         break;
                     // case 2:
                     //     ability = character->getBasicInfo();

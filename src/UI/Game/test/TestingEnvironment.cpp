@@ -113,7 +113,6 @@ void TestingEnvironment::displayWin() {
     std::unique_ptr<DanHengHunt> danheng = std::make_unique<DanHengHunt>(3);
     std::unique_ptr<Natasha> natasha = std::make_unique<Natasha>(4);
 
-
     std::vector<std::unique_ptr<Character>> roster;
     roster.push_back(std::move(stelle));
     roster.push_back(std::move(march));
@@ -135,7 +134,7 @@ void TestingEnvironment::displayWin() {
 
     // Create Session
     Session session{std::move(roster)};
-    session.startSession(1, 2);
+    session.startSession(1, 5);
 
     BattleUI battleUI{session};
 
