@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 #include <iostream>
 #include "Skill.hpp"
@@ -35,7 +36,7 @@ protected:
     std::vector<std::unique_ptr<StatusEffect>> status_effects;
 
 public:
-    Enemy(int id_, std::string name_, Element element_,
+    Enemy(std::string id_, std::string name_, Element element_,
         int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_, int baseCrit_, int baseUltCharge_) 
         : name(std::move(name_)), element(std::move(element_)),
             baseHealth(std::move(baseHealth_)), baseAtk(std::move(baseAtk_)), baseDef(std::move(baseDef_)),
@@ -44,10 +45,12 @@ public:
 
     
     void getHealth() const;
+    int getAtk() const;
 
 
     std::string getName() const;
 
+    std::unordered_map<std::string, int> getGameStats();
     void setGameStats();
 
     // Incoming actions

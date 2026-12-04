@@ -14,6 +14,9 @@ protected:
     Scope scope;
     AbilityType abilityType;
     std::string description;
+    // Bounces (For bounce skills). Defaults to 0 for non bounce skills;
+    int extraBounce = 0;
+
 
 public:
     Ability(std::string name_, Element element_, Scope scope_, std::string description_, AbilityType abilityType_) 
@@ -45,5 +48,9 @@ public:
 
     AbilityType getAbilityType() {
         return abilityType;
+    }
+
+    void setExtraBounce(int bounce) {
+        extraBounce = bounce;
     }
 };

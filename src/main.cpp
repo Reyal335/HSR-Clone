@@ -20,23 +20,6 @@ int cursesWindow() {
 
 int test() {
 
-
-    std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(1);
-    // std::cout << "StelleDestruction encounters a voidranger! " << std::endl;
-
-    // std::cout << stelle->getName();
-    // stelle->getHealth();
-    // std::cout << voidRanger->getName();
-    // voidRanger->getHealth();
-
-    // stelle->performBasic(*voidRanger);
-    // voidRanger->getHealth();
-    std::vector<std::unique_ptr<Character>> roster;
-    roster.push_back(std::move(stelle));
-
-    Session session{std::move(roster)};
-    session.startSession(1, 2);
-
     return 0;
 }
 
@@ -46,18 +29,7 @@ int main() {
     SetConsoleOutputCP(CP_UTF8);
     #endif
 
-    char input;
-
-    std::cout << "Select Mode: " << std::endl;
-    std::cout << "[T] CLI test" << std::endl;
-    std::cout << "[N] NCurses" << std::endl;
-    std::cin >> input;
-
-    if (input == 't') {
-        test();
-    } else {
-        cursesWindow();
-    }
+    cursesWindow();
 
     return 0;
 }

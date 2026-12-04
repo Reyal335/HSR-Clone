@@ -3,6 +3,7 @@
 #include <memory>
 #include <iostream>
 #include "../../../entities/Enemy.hpp"
+#include "../../../entities/Character.hpp"
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
@@ -23,7 +24,9 @@ public:
     ) {}
     void useSkill(BattleContext& battleContext) override {
 
-        std::cout << "March 7th used Frigid Cold Arrow, Dealing ice damage to " << battleContext.currentTarget->getName(); 
+        // TODO: shield the ally (needs a StatusEffect)
+        if (!battleContext.primaryAllyTarget) return;
+        std::cout << "March 7th used The Power of Cuteness on " << battleContext.primaryAllyTarget->getName();
     };
 };
 

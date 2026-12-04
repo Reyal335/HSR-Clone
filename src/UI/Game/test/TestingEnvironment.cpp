@@ -14,7 +14,9 @@
 #include <vector>
 #include "../../../entities/Entity.hpp"
 #include "../../../entities/Character.hpp"
+#include "../../../entities/CharacterLineup.hpp"
 #include "../../../entities/CharacterEnums.hpp"
+#include "../../../helpers/random_id.hpp"
 
 
 // Battle screen layout:
@@ -108,16 +110,16 @@ enum class Panel {
 } // namespace
 
 void TestingEnvironment::displayWin() {
-    std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(1);
-    std::unique_ptr<March7thPres> march = std::make_unique<March7thPres>(2);
-    std::unique_ptr<DanHengHunt> danheng = std::make_unique<DanHengHunt>(3);
-    std::unique_ptr<Natasha> natasha = std::make_unique<Natasha>(4);
+    std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(generate_short_id());
+    std::unique_ptr<March7thPres> march = std::make_unique<March7thPres>(generate_short_id());
+    std::unique_ptr<DanHengHunt> danheng = std::make_unique<DanHengHunt>(generate_short_id());
+    std::unique_ptr<Natasha> natasha = std::make_unique<Natasha>(generate_short_id());
 
-    std::vector<std::unique_ptr<Character>> roster;
-    roster.push_back(std::move(stelle));
-    roster.push_back(std::move(march));
-    roster.push_back(std::move(danheng));
-    roster.push_back(std::move(natasha));
+    CharacterLineup lineup;                 // declared before session, so it outlives it
+    lineup.placeAlly(std::move(stelle));
+    lineup.placeAlly(std::move(march));
+    lineup.placeAlly(std::move(danheng));
+    lineup.placeAlly(std::move(natasha));
 
     /*
         Session properties
@@ -133,7 +135,7 @@ void TestingEnvironment::displayWin() {
     */
 
     // Create Session
-    Session session{std::move(roster)};
+    Session session{lineup};
     session.startSession(1, 5);
 
     BattleUI battleUI{session};
@@ -142,12 +144,11 @@ void TestingEnvironment::displayWin() {
     Mode modeNow = Mode::NORMAL;
 
     // Enemy slot (0-4) the ^^^ marker sits under. Starts on the first occupied slot;
-    // the A/D target keys will move it later.
-    int target = 2;
-    // {
-    //     const auto& firstWave = session.getWaves()[0]->getLineup();
-    //     while (target < (int)firstWave.size() && !firstWave[target]) target++;
-    // }
+    // the A/D cursor keys will move it later.
+    int cursor = 2;
+    std::unordered_set<int> targets;
+    targets.insert(1);
+    bool abilityInvoked = false;
 
     // loop each character turn, different from keybaord loops
     bool endTurn = false;
@@ -167,11 +168,9 @@ void TestingEnvironment::displayWin() {
 
     // Whole Game Process
     while (running) {
-        // Action Queue will happen here
-        
         /// Loop per character turn
-        battleUI.battleWin(entity, abilityHighlight, target, 
-            endTurn, currentAbility);
+        battleUI.battleWin(entity, abilityHighlight, cursor, 
+            endTurn, currentAbility, targets, abilityInvoked);
         // Continues or ends the game loop
         // Some check if there are still enemies left
         if (!gameDone) {
@@ -179,6 +178,10 @@ void TestingEnvironment::displayWin() {
 
             running = true;
         } else { running = false; }
+
+        abilityInvoked = false;
+        abilityHighlight = 0;
+        // Action Queue will happen here to assign next character
     }        
 
 }

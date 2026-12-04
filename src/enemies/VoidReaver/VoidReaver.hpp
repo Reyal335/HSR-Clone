@@ -4,5 +4,5 @@
 
 class VoidReaver : public Enemy {
 public:
-    VoidReaver(int id_);
+    VoidReaver(std::string id_);
 };

@@ -99,20 +99,22 @@ enum class Panel {
 
 
 
-void BattleUI::battleWin(Entity* entity, int& highlight, 
-    int& target, bool& endTurn, Ability* ability) {
+void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, bool& endTurn, 
+    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked) {
 
     keypad(actionwin, TRUE);   
     keypad(partywin, TRUE);   
     auto& currentWave = session.getWaveNow()->getLineup();
     auto character = dynamic_cast<Character*>(entity);
     auto enemy = dynamic_cast<Enemy*>(entity);
-    const auto& characters = session.getCharacters();
-    const auto& waves = session.getWaves();
+    auto& characters = session.getCharacters();
+
+    // Action Bar
     const auto& entityActionBar = session.getEntityActionBar();
+
     Entity* active = entityActionBar.empty() ? nullptr : entityActionBar.front();
 
-    auto draw = [&](Entity* entity, int& highlight, int& target) {
+    auto draw = [&](Entity* entity, int& abilityHighlight, int& cursor) {
 
 
         auto printCharacterName = [&](WINDOW* window, int y, int x, Character* pCharacter) {
@@ -138,17 +140,22 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
 
         // ---- ENEMIES ----
         drawPanel(enemywin, "ENEMIES");
+        targets.clear();
         for (int i = 0; i < (int)currentWave.size(); i++) {
             if (!currentWave[i]) continue;   // empty slot, draw nothing
 
             int x = SLOT_X0 + i * ENEMY_SLOT_W;
-            mvwprintw(enemywin, 2, x, "%.15s", currentWave[i]->getName().c_str());
-            drawBar(enemywin, 3, x, "HP", 8, 10, 8);   // TODO: real HP
-            drawBar(enemywin, 4, x, "TG", 5, 10, 8);   // TODO: real toughness
+            auto* waveEnemy = currentWave[i].get();
+            auto stats = waveEnemy->getGameStats();
+            mvwprintw(enemywin, 2, x, "%.15s", waveEnemy->getName().c_str());
+            drawBar(enemywin, 3, x, "HP", stats["health"], stats["maxHealth"], 10);   // TODO: real HP
+            drawBar(enemywin, 4, x, "TG", 5, 10, 10);   // TODO: real toughness
             mvwprintw(enemywin, 5, x, "Weak: PHY ICE"); // TODO: real weaknesses
-            if (target == i && ability->getScope() == Scope::Single) {
+            if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
+                targets.insert(i);
                 mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
-            } else if (ability->getScope() == Scope::Blast && ((target == i) || (target - 1 == i) || (target + 1 == i))) {
+            } else if (ability->getScope() == Scope::Blast && (cursor - 1 <= i && cursor + 1 >= i)) {
+                targets.insert(i);
                 mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
             }
         }
@@ -177,7 +184,7 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
         drawPanel(actionwin, "ACTION");
         int buttonIndent = 2;
         for(int i = 0; i < (int)buttons.size(); i++) {
-            if (highlight == i) { wattron(actionwin, A_REVERSE);
+            if (abilityHighlight == i) { wattron(actionwin, A_REVERSE);
                 mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
                 wattroff(actionwin, A_REVERSE);
             } else mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
@@ -209,10 +216,21 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
         if (character) {
             printCharacterName(descwin, 1, 2, character);
 
-            abilityInformation(descwin, 3, 2, std::get<1>(buttons[highlight]));
+            abilityInformation(descwin, 3, 2, std::get<1>(buttons[abilityHighlight]));
         } else {
             mvwprintw(descwin, 1, 2, "%s", enemy->getName().c_str());
         }
+        // Loop through targets set 
+        int initDescIndent = 2;
+
+        for (const auto& target: targets) {
+            std::string enemy = currentWave[target]->getName();
+            std::string enemyId = currentWave[target]->getId();
+            mvwprintw(descwin, TOTAL_H - initDescIndent, 2, "%s %s", enemy.c_str(), enemyId.c_str());
+            initDescIndent++;
+        }
+
+        if (abilityInvoked) mvwprintw(descwin, TOTAL_H - 8, 2, "Ability Invoked");
         // mvwprintw(descwin, TOTAL_H - 2, 2, "%s", std::string(magic_enum::enum_name(ability.getAbilityType())).c_str());
 
         
@@ -234,47 +252,44 @@ void BattleUI::battleWin(Entity* entity, int& highlight,
         wrefresh(descwin);
     };
 
-    draw(entity, highlight, target);
+    draw(entity, abilityHighlight, cursor);
 
     // Each character loop
     while (!endTurn) {
         int ch = wgetch(actionwin);
         switch(ch) {
             case KEY_RIGHT:
-                target = std::min(target + 1, (int)currentWave.size() - 1);
+                cursor = std::min(cursor + 1, (int)currentWave.size() - 1);
                 break;
             case KEY_LEFT:
-                target = std::max(0, target - 1);
+                cursor = std::max(0, cursor - 1);
                 break;
             case 'Q':
             case 'q':
                 ability = character->getBasicInfo();
-                highlight = 0;
+                abilityHighlight = 0;
                 break;
             case 'E':
             case 'e':
                 ability = character->getSkillInfo();
-                highlight = 1;
+                abilityHighlight = 1;
                 break;
             // The enter key pressed
             case '\n':
             case '\r':
             case KEY_ENTER:
-                switch (highlight) {
+                abilityInvoked = true;
+                BattleContext battleContext = {
+                    character,  nullptr, currentWave, characters, targets
+                };
+                switch (abilityHighlight) {
                     case 0:
-                        
+                        character->performBasic(battleContext);
                         break;
-                    case 1:
-                        
-                        break;
-                    // case 2:
-                    //     ability = character->getBasicInfo();
-                    //     break;
                 }
-                // game returned: clean up before redrawing menu
                 break;               
         }
-        draw(entity, highlight, target);
+        draw(entity, abilityHighlight, cursor);
     }
 
 }

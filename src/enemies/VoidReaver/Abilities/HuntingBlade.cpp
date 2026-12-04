@@ -2,6 +2,7 @@
 #include <string>
 #include <iostream>
 #include "../../../entities/Enemy.hpp"
+#include "../../../entities/Character.hpp"
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
@@ -18,11 +19,15 @@ public:
             0) {}
 
         void useSkill(BattleContext& battleContext) override {
-            int casterAtk = battleContext.caster.getAtk(); 
+            int casterAtk = battleContext.enemyCaster->getAtk();
 
             std::cout << "> Void Ranger uses Vortex Leap!" << std::endl;
-            std::cout << "> Dealt " << casterAtk << " damage to " << battleContext.currentTarget->getName() << "!";
-            battleContext.currentTarget->takeDamage(casterAtk);
+            for (int index : battleContext.Targets) {
+                auto& target = battleContext.allAllies[index];
+                if (!target) continue;
+                std::cout << "> Dealt " << casterAtk << " damage to " << target->getName() << "!";
+                target->takeDamage(casterAtk);
+            }
         }
 };
 

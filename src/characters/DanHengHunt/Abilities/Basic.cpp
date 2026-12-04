@@ -16,9 +16,13 @@ public:
     ) {}
 
     void useBasic(BattleContext& battleContext) override {
-        int casterAtk = battleContext.caster.getAtk();
-        battleContext.currentTarget->takeDamage(casterAtk);
-        std::cout << "Dan Heng used Cloudlancer Art: North Wind, dealing wind damage to " << battleContext.currentTarget->getName();
+        int casterAtk = battleContext.caster->getAtk();
+        for (int index : battleContext.Targets) {
+            auto& target = battleContext.allEnemies[index];
+            if (!target) continue;
+            target->takeDamage(casterAtk);
+            std::cout << "Dan Heng used Cloudlancer Art: North Wind, dealing wind damage to " << target->getName();
+        }
     }
 };
 

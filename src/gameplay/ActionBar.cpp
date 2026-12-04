@@ -1,28 +1,31 @@
 #include "ActionBar.hpp"
 #include "../entities/Character.hpp"
+#include "../entities/CharacterLineup.hpp"
 #include "../entities/Enemy.hpp"
 #include "../entities/Entity.hpp"
 #include <deque>
 #include <memory>
 #include <iostream>
 
-const std::deque<Entity*>& ActionBar::getQueue() {
+class CharacterLineup;
+
+std::deque<Entity*>& ActionBar::getQueue() {
     return queue;
 }
 
-void ActionBar::loadQueue(std::vector<std::unique_ptr<Character>>& characters, 
-    std::array<std::unique_ptr<Enemy>, 5>& enemies, std::deque<Entity*>& entityActionBar) {
+void ActionBar::loadQueue(std::array<std::unique_ptr<Character>, 4>& characters, 
+    std::array<std::unique_ptr<Enemy>, 5>& enemies) {
     // Load Characters
-    for (const auto& character: characters) {
+    for (auto& character: characters) {
         if (character) {
-            entityActionBar.push_back(character.get());
+            queue.push_back(character.get());
         }
     }
 
     // Load Enemies
     for (const auto& enemy : enemies) {
         if (enemy) {
-            entityActionBar.push_back(enemy.get());
+            queue.push_back(enemy.get());
         }
        
     }

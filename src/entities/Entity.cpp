@@ -1,7 +1,7 @@
 #include "Entity.hpp"
 #include <string>
 
-int Entity::getId() {
+std::string Entity::getId() {
     return id;
 }
 

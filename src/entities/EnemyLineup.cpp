@@ -69,16 +69,6 @@ bool EnemyLineup::isOccupied(int iIndex) {
     } else return true;
 }
 
-void EnemyLineup::displayLineup() {
-    std::cout << "Enemy Lineup: " << std::endl;
-    for (const auto& slot : slots) {
-        if (!slot) {
-            std::cout << "  " << "[ ]" << "  ";
-        } else {
-            std::cout << "  " << slot->getName() << "  ";
-        }
-    }
-}
 
 std::array<std::unique_ptr<Enemy>, 5>& EnemyLineup::getLineup() {
     return slots;

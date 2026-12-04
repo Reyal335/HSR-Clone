@@ -11,7 +11,7 @@
 class BattleUI : public Window {
 private:
     static constexpr int TURN_W   = 22;
-    static constexpr int MAIN_W   = 84;
+    static constexpr int MAIN_W   = 104;
     static constexpr int ENEMY_H  = 9;
     static constexpr int PARTY_H  = 9;
     static constexpr int ACTION_H = 3;
@@ -33,7 +33,7 @@ public:
 
     void characterTurn();
     void endWindow();
-    void battleWin(Entity* entity, int& highlight, 
-        int& target, bool& endTurn, Ability* ability);
+    void battleWin(Entity* entity, int& highlight, int& target, bool& endTurn, 
+        Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked);
     void displayWin() override;
 };

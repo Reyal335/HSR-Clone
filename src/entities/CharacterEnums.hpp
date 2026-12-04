@@ -32,7 +32,13 @@ enum class Path {
 enum class Scope {
     Single,
     Blast,
+    Bounce,
     Enhance,
     Charge,
+    Support,
+    Impair,
+    Restore,
+    Defense,
+    Summon,
     AOE
 };

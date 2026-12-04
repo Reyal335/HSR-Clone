@@ -39,7 +39,7 @@ protected:
     std::vector<std::unique_ptr<StatusEffect>> status_effects;
 
 public:
-    Character(int id, std::string name_, Path path_, Element element_,
+    Character(std::string id, std::string name_, Path path_, Element element_,
         int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_, int baseCrit_, int baseUltCharge_) 
         : path(std::move(path_)), element(std::move(element_)),
             baseHealth(baseHealth_), baseAtk(baseAtk_), baseDef(baseDef_),
