@@ -9,5 +9,4 @@ VoidReaver::VoidReaver(std::string id_)
     // skill = createVoidReaverSkill();
     skills.push_back(std::move(createVoidReaverSkill1()));
     skills.push_back(std::move(createVoidReaverSkill2()));
-    setGameStats();
 }

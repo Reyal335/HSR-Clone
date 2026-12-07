@@ -1,0 +1,45 @@
+#pragma once
+
+#include "Entity.hpp"
+
+// Shared battle state for anything that can participate in combat.
+class Combatant : public Entity {
+protected:
+    // Template values used to reset a combatant at the start of a battle.
+    int baseHealth;
+    int baseAtk;
+    int baseDef;
+    int baseSpd;
+    int baseCrit;
+    int baseUltCharge;
+
+    // Mutable values for the current battle.
+    int maxHealth;
+    int health;
+    int atk;
+    int def;
+    int spd;
+    int crit;
+    int shield;
+    int ultCharge;
+    bool alive;
+
+    Combatant(std::string id, std::string name,
+              int baseHealth, int baseAtk, int baseDef, int baseSpd,
+              int baseCrit, int baseUltCharge);
+
+public:
+    void resetCombatStats();
+    void takeDamage(int damage);
+    void heal(int amount);
+
+    int getHealth() const;
+    int getMaxHealth() const;
+    int getAtk() const;
+    int getDef() const;
+    int getSpd() const;
+    int getCrit() const;
+    int getShield() const;
+    int getUltCharge() const;
+    bool isAlive() const;
+};

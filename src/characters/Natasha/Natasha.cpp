@@ -9,7 +9,6 @@ Natasha::Natasha(std::string id_)
                 158, 64, 69, 98, 0, 45) {
     basic = createNatashaBasic();
     skill = createNatashaSkill();
-    setGameStats();
 }
 
 void Natasha::characterTakeTurn() {

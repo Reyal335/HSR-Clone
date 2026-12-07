@@ -145,6 +145,18 @@
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
+  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\entities\\CharacterLineup.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\entities\\CharacterLineup.cpp",
+  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/CharacterLineup.cpp",
+  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/entities/CharacterLineup.cpp.obj"
+},
+{
+  "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
+  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\entities\\Combatant.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\entities\\Combatant.cpp",
+  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Combatant.cpp",
+  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/entities/Combatant.cpp.obj"
+},
+{
+  "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
   "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\entities\\Enemy.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\entities\\Enemy.cpp",
   "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Enemy.cpp",
   "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/entities/Enemy.cpp.obj"
@@ -172,6 +184,12 @@
   "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\gameplay\\Session.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\gameplay\\Session.cpp",
   "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/gameplay/Session.cpp",
   "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/gameplay/Session.cpp.obj"
+},
+{
+  "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
+  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\helpers\\random_id.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\helpers\\random_id.cpp",
+  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/helpers/random_id.cpp",
+  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/helpers/random_id.cpp.obj"
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",

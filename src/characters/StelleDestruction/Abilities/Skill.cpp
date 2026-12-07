@@ -20,7 +20,8 @@ public:
     void useSkill(BattleContext& battleContext) {
         for (auto& target : battleContext.Targets) {
             int atk = battleContext.caster->getAtk();
-            battleContext.allEnemies[target]->takeDamage(atk);
+
+            battleContext.allEnemies[target]->takeDamage(atk * .50); // should change in the future depending on character level
         }
     }
 };

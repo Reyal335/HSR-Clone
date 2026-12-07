@@ -236,6 +236,22 @@ build CMakeFiles/MyProject.dir/src/entities/Character.cpp.obj: CXX_COMPILER__MyP
   OBJECT_FILE_DIR = CMakeFiles\MyProject.dir\src\entities
   TARGET_SUPPORT_DIR = CMakeFiles\MyProject.dir
 
+build CMakeFiles/MyProject.dir/src/entities/CharacterLineup.cpp.obj: CXX_COMPILER__MyProject_unscanned_ D$:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/CharacterLineup.cpp || cmake_object_order_depends_target_MyProject
+  DEP_FILE = CMakeFiles\MyProject.dir\src\entities\CharacterLineup.cpp.obj.d
+  FLAGS = -std=gnu++20
+  INCLUDES = -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src
+  OBJECT_DIR = CMakeFiles\MyProject.dir
+  OBJECT_FILE_DIR = CMakeFiles\MyProject.dir\src\entities
+  TARGET_SUPPORT_DIR = CMakeFiles\MyProject.dir
+
+build CMakeFiles/MyProject.dir/src/entities/Combatant.cpp.obj: CXX_COMPILER__MyProject_unscanned_ D$:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Combatant.cpp || cmake_object_order_depends_target_MyProject
+  DEP_FILE = CMakeFiles\MyProject.dir\src\entities\Combatant.cpp.obj.d
+  FLAGS = -std=gnu++20
+  INCLUDES = -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src
+  OBJECT_DIR = CMakeFiles\MyProject.dir
+  OBJECT_FILE_DIR = CMakeFiles\MyProject.dir\src\entities
+  TARGET_SUPPORT_DIR = CMakeFiles\MyProject.dir
+
 build CMakeFiles/MyProject.dir/src/entities/Enemy.cpp.obj: CXX_COMPILER__MyProject_unscanned_ D$:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Enemy.cpp || cmake_object_order_depends_target_MyProject
   DEP_FILE = CMakeFiles\MyProject.dir\src\entities\Enemy.cpp.obj.d
   FLAGS = -std=gnu++20
@@ -276,6 +292,14 @@ build CMakeFiles/MyProject.dir/src/gameplay/Session.cpp.obj: CXX_COMPILER__MyPro
   OBJECT_FILE_DIR = CMakeFiles\MyProject.dir\src\gameplay
   TARGET_SUPPORT_DIR = CMakeFiles\MyProject.dir
 
+build CMakeFiles/MyProject.dir/src/helpers/random_id.cpp.obj: CXX_COMPILER__MyProject_unscanned_ D$:/UsersMigrate/Sam/Desktop/hsr-clone/src/helpers/random_id.cpp || cmake_object_order_depends_target_MyProject
+  DEP_FILE = CMakeFiles\MyProject.dir\src\helpers\random_id.cpp.obj.d
+  FLAGS = -std=gnu++20
+  INCLUDES = -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src
+  OBJECT_DIR = CMakeFiles\MyProject.dir
+  OBJECT_FILE_DIR = CMakeFiles\MyProject.dir\src\helpers
+  TARGET_SUPPORT_DIR = CMakeFiles\MyProject.dir
+
 build CMakeFiles/MyProject.dir/src/main.cpp.obj: CXX_COMPILER__MyProject_unscanned_ D$:/UsersMigrate/Sam/Desktop/hsr-clone/src/main.cpp || cmake_object_order_depends_target_MyProject
   DEP_FILE = CMakeFiles\MyProject.dir\src\main.cpp.obj.d
   FLAGS = -std=gnu++20
@@ -300,7 +324,7 @@ build CMakeFiles/MyProject.dir/src/tempCodeRunnerFile.cpp.obj: CXX_COMPILER__MyP
 #############################################
 # Link the executable MyProject.exe
 
-build MyProject.exe: CXX_EXECUTABLE_LINKER__MyProject_ CMakeFiles/MyProject.dir/src/UI/Color/ColorText.cpp.obj CMakeFiles/MyProject.dir/src/UI/Color/StartColors.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/BattleUI.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/StartGame.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/test/TestingEnvironment.cpp.obj CMakeFiles/MyProject.dir/src/UI/Menu/Menu.cpp.obj CMakeFiles/MyProject.dir/src/UI/Window.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/DanHengHunt.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/March7thPres.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Natasha.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/StelleDestruction.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/Abilities/HuntingBlade.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/Abilities/VortexLeap.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/VoidReaver.cpp.obj CMakeFiles/MyProject.dir/src/entities/Ability.cpp.obj CMakeFiles/MyProject.dir/src/entities/Character.cpp.obj CMakeFiles/MyProject.dir/src/entities/Enemy.cpp.obj CMakeFiles/MyProject.dir/src/entities/EnemyLineup.cpp.obj CMakeFiles/MyProject.dir/src/entities/Entity.cpp.obj CMakeFiles/MyProject.dir/src/gameplay/ActionBar.cpp.obj CMakeFiles/MyProject.dir/src/gameplay/Session.cpp.obj CMakeFiles/MyProject.dir/src/main.cpp.obj CMakeFiles/MyProject.dir/src/tempCodeRunnerFile.cpp.obj
+build MyProject.exe: CXX_EXECUTABLE_LINKER__MyProject_ CMakeFiles/MyProject.dir/src/UI/Color/ColorText.cpp.obj CMakeFiles/MyProject.dir/src/UI/Color/StartColors.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/BattleUI.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/StartGame.cpp.obj CMakeFiles/MyProject.dir/src/UI/Game/test/TestingEnvironment.cpp.obj CMakeFiles/MyProject.dir/src/UI/Menu/Menu.cpp.obj CMakeFiles/MyProject.dir/src/UI/Window.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/DanHengHunt/DanHengHunt.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/March7thPres/March7thPres.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/Natasha/Natasha.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/Abilities/Basic.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/Abilities/Skill.cpp.obj CMakeFiles/MyProject.dir/src/characters/StelleDestruction/StelleDestruction.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/Abilities/HuntingBlade.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/Abilities/VortexLeap.cpp.obj CMakeFiles/MyProject.dir/src/enemies/VoidReaver/VoidReaver.cpp.obj CMakeFiles/MyProject.dir/src/entities/Ability.cpp.obj CMakeFiles/MyProject.dir/src/entities/Character.cpp.obj CMakeFiles/MyProject.dir/src/entities/CharacterLineup.cpp.obj CMakeFiles/MyProject.dir/src/entities/Combatant.cpp.obj CMakeFiles/MyProject.dir/src/entities/Enemy.cpp.obj CMakeFiles/MyProject.dir/src/entities/EnemyLineup.cpp.obj CMakeFiles/MyProject.dir/src/entities/Entity.cpp.obj CMakeFiles/MyProject.dir/src/gameplay/ActionBar.cpp.obj CMakeFiles/MyProject.dir/src/gameplay/Session.cpp.obj CMakeFiles/MyProject.dir/src/helpers/random_id.cpp.obj CMakeFiles/MyProject.dir/src/main.cpp.obj CMakeFiles/MyProject.dir/src/tempCodeRunnerFile.cpp.obj
   LINK_LIBRARIES = -lncursesw  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\MyProject.dir
   POST_BUILD = cd .

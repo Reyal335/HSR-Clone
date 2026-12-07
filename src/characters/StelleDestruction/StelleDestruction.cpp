@@ -11,7 +11,6 @@ StelleDestruction::StelleDestruction(std::string id_)
                 163, 84, 62, 100, 0, 60) {
     basic = createStelleBasic();
     skill = createStelleSkill();
-    setGameStats();
 }
 
 void StelleDestruction::characterTakeTurn() {

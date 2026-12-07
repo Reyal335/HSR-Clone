@@ -1,7 +1,7 @@
 #include "Entity.hpp"
 #include <string>
 
-std::string Entity::getId() {
+const std::string& Entity::getId() const {
     return id;
 }
 
@@ -9,6 +9,6 @@ bool Entity::operator==(const Entity& entity) const {
     return this->id == entity.id;
 }
 
-std::string Entity::getName() {
+const std::string& Entity::getName() const {
     return name;
 }

@@ -1,0 +1,23 @@
+Characters for game feature testing
+-TB Destruction
+-March 7th
+-Natasha
+-Tingyun
+
+
+shields,
+(what I think will happen for shields is there would be an if gate that checks first if there is a shield active)
+
+-debuffs/buffs
+std::vector - probably loop per character turn
+
+heals
+
+  *
+*****
+ * *
+
+
+
+
+* *

@@ -1,0 +1,30 @@
+1. Setting up the foundation
+• Built the basic frame of the app, made so it can be installed on a tablet or phone.
+• Set the colors and fonts to follow the design drawings.
+
+2. The cost calculator
+• Turns a market price into the cost per gram, milliliter or piece.
+• Adds up sauces and other mixes, then works out the cost of each plate.
+• Calculates the food cost percentage and a suggested selling price.
+
+3. Saving the kitchen's information
+• Information is saved on the device itself.
+• It works without internet, once the app has been opened one time with a connection.
+• A backup copy can be saved and brought back later.
+• Devices do not share information with each other yet.
+
+4. The first real screens
+• A guided first-time setup, in English or Tagalog.
+• A 4-digit PIN lock. Cooks are not allowed to see costs.
+• A Home screen and a Settings page for the store, staff and backups, with big buttons that are easy to tap.
+
+A test example: a regular chicken teriyaki came out to ₱75.75 per plate, or ₱81.75 for takeout. This uses sample prices and has not been checked against real kitchen records yet.
+
+Honest status: the screens for entering prices, sauces and dishes are not built yet, so it is not ready for daily use. It still needs to be tried on a real tablet or phone, and a Tagalog speaker needs to check the wording.
+
+To simplify, ang nagawa pa lng is:
+1. Pag bootstrap ng app (Setup ng dependencies and all and data layer)
+2. Costing engine
+3. UI Kit
+
+Hindi pa implemented sa UI un functions for raw mats, subrecipes, recipes.

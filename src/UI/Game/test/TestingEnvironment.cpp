@@ -171,6 +171,7 @@ void TestingEnvironment::displayWin() {
         /// Loop per character turn
         battleUI.battleWin(entity, abilityHighlight, cursor, 
             endTurn, currentAbility, targets, abilityInvoked);
+            
         // Continues or ends the game loop
         // Some check if there are still enemies left
         if (!gameDone) {

@@ -1,94 +1,61 @@
 #pragma once
-#include <string>
+
 #include <memory>
-#include <unordered_map>
+#include <string>
 #include <vector>
-#include "Skill.hpp"
+
 #include "Basic.hpp"
-#include "Passive.hpp"
-#include "Ult.hpp"
 #include "CharacterEnums.hpp"
+#include "Combatant.hpp"
+#include "Passive.hpp"
+#include "Skill.hpp"
 #include "Status_Effect.hpp"
+#include "Ult.hpp"
 #include "../gameplay/BattleContext.hpp"
-#include "Entity.hpp"
 
 class BattleContext;
-class Enemy;
-class Entity;
 
-class Character : public Entity {
+class Character : public Combatant {
 protected:
     Path path;
     Element element;
-    
     int level;
 
-    // UI display stats
-    int baseHealth, baseAtk, baseDef, baseSpd, baseCrit, baseUltCharge;
-
-    // Game time stats
-    int maxHealth, health, atk, def, spd, crit, shield, ultCharge;
-
-    bool isAlive;
-    
-    // Character Abilities
+    // Character abilities
     std::unique_ptr<Basic> basic;
     std::unique_ptr<Passive> passive;
     std::unique_ptr<Skill> skill;
-    std::unique_ptr<Ult> ult;   
+    std::unique_ptr<Ult> ult;
 
-    // Character Buffs/Debuffs
+    // Character buffs/debuffs
     std::vector<std::unique_ptr<StatusEffect>> status_effects;
 
 public:
-    Character(std::string id, std::string name_, Path path_, Element element_,
-        int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_, int baseCrit_, int baseUltCharge_) 
-        : path(std::move(path_)), element(std::move(element_)),
-            baseHealth(baseHealth_), baseAtk(baseAtk_), baseDef(baseDef_),
-            baseSpd(baseSpd_), baseCrit(baseCrit_), baseUltCharge(baseUltCharge_), Entity(id, name_) {}
+    Character(std::string id, std::string name, Path path_, Element element_,
+              int baseHealth, int baseAtk, int baseDef, int baseSpd,
+              int baseCrit, int baseUltCharge)
+        : Combatant(std::move(id), std::move(name), baseHealth, baseAtk, baseDef,
+                    baseSpd, baseCrit, baseUltCharge),
+          path(path_), element(element_) {}
 
-    void takeDamage(int damage);
-
-    // Getters for in game stats
-    int getHealth() const;
-    int getAtk() const;
     Element getElement() const;
 
-    std::string getName() const;
-
-    void setGameStats();
-
     void performBasic(BattleContext& battleContext) {
-        if (basic) {
-            basic->useBasic(battleContext);
-        }
+        if (basic) basic->useBasic(battleContext);
     }
 
-    Basic* getBasicInfo () {
-        if (basic) {
-            return basic.get();
-        }
-        return nullptr;
+    Basic* getBasicInfo() {
+        return basic.get();
     }
 
     void performSkill(BattleContext& battleContext) {
-        if (skill) {
-            skill->useSkill(battleContext);
-        }
+        if (skill) skill->useSkill(battleContext);
     }
 
-    Skill* getSkillInfo () {
-        if (skill) {
-            return skill.get();
-        }
-        return nullptr;
+    Skill* getSkillInfo() {
+        return skill.get();
     }
-    
+
     virtual ~Character() = default;
     virtual void characterTakeTurn();
-
-    // Display all skills for the UI and the appropriate states
-
-    // Passives activators for listeners
-
 };

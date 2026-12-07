@@ -28,9 +28,6 @@ constexpr int PARTY_SLOT_W = 20;   // up to 4 party members across the PARTY pan
 constexpr int SLOT_X0      = 3;    // left padding inside the panels
 
 // ---- Placeholder stats ------------------------------------------------------
-// TODO: replace once Character/Enemy expose max HP, energy, toughness and
-// weaknesses. (Their getHealth() prints straight to std::cout, so it can't be
-// called while ncurses owns the screen.)
 constexpr int DEMO_ENERGY[4]  = {6, 10, 3, 0};
 constexpr int DEMO_ENERGY_MAX = 10;
 constexpr int DEMO_SP         = 3;
@@ -162,9 +159,8 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
 
             int x = SLOT_X0 + i * ENEMY_SLOT_W;
             auto* waveEnemy = currentWave[i].get();
-            auto stats = waveEnemy->getGameStats();
             mvwprintw(enemywin, 2, x, "%.15s", waveEnemy->getName().c_str());
-            drawBar(enemywin, 3, x, "HP", stats["health"], stats["maxHealth"], 10, BAR_ENEMY_HP);   // TODO: real HP
+            drawBar(enemywin, 3, x, "HP", waveEnemy->getHealth(), waveEnemy->getMaxHealth(), 10, BAR_ENEMY_HP);
             drawBar(enemywin, 4, x, "TG", 5, 10, 10, BAR_TOUGHNESS);   // TODO: real toughness
             mvwprintw(enemywin, 5, x, "Weak: PHY ICE"); // TODO: real weaknesses
             if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
@@ -188,7 +184,8 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
             mvwprintw(partywin, 2, x + 2, "%.15s", characters[i]->getName().c_str());
             wattroff(partywin, COLOR_PAIR(pair));
 
-            drawBar(partywin, 3, x, "HP", 10, 10, 10, allyHpColor(10, 10));   // TODO: real HP
+            drawBar(partywin, 3, x, "HP", characters[i]->getHealth(), characters[i]->getMaxHealth(), 10,
+                    allyHpColor(characters[i]->getHealth(), characters[i]->getMaxHealth()));
             drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10,
                     DEMO_ENERGY[i] >= DEMO_ENERGY_MAX ? BAR_ENERGY_FULL : BAR_ENERGY, "▓");   // TODO: real energy
 
