@@ -24,12 +24,21 @@ protected:
     int ultCharge;
     bool alive;
 
+    // Gametime non user-facing stats
+    int distance = 10000;
+    int baseActionValue;
+    int actionLeft;
+
     Combatant(std::string id, std::string name,
               int baseHealth, int baseAtk, int baseDef, int baseSpd,
               int baseCrit, int baseUltCharge);
 
 public:
     void resetCombatStats();
+    void setActionValue();
+    void calculateActionValue(int actionSteps);
+    void updateSpd(int newSpd);
+    void endTurn(int actionSteps);
     void takeDamage(int damage);
     void heal(int amount);
 

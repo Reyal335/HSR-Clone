@@ -12,6 +12,29 @@ Combatant::Combatant(std::string id, std::string name,
     resetCombatStats();
 }
 
+void Combatant::setActionValue()
+ {
+    baseActionValue = distance/spd;
+    actionLeft = baseActionValue;
+ }
+
+ // Modifies the Action left. when character is closing in the distance
+void Combatant::calculateActionValue(int actionSteps) {
+    actionLeft -= actionSteps;
+ }
+
+ // Sets the next action value (with spd buffs and debuffs)
+void Combatant::endTurn(int actionSteps) {
+    // have what the baseActionValue is change per start of character run
+    setActionValue();
+    calculateActionValue(actionSteps);
+}
+
+void Combatant::updateSpd(int newSpd) {
+    actionLeft = actionLeft * (spd / newSpd);
+    spd = newSpd;
+}
+
 void Combatant::resetCombatStats() {
     maxHealth = baseHealth;
     health = baseHealth;
