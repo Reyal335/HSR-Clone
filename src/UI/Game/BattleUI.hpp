@@ -5,7 +5,7 @@
 #include <vector>
 #include <unordered_set>
 #include "../../entities/CharacterEnums.hpp"
-#include "../../entities/Entity.hpp"
+#include "../../entities/Combatant.hpp"
 
 
 class BattleUI : public Window {
@@ -33,7 +33,7 @@ public:
 
     void characterTurn();
     void endWindow();
-    void battleWin(Entity* entity, int& highlight, int& target, bool& endTurn, 
+    void battleWin(Combatant* entity, int& highlight, int& target, bool& endTurn, 
         Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked);
     void displayWin() override;
 };

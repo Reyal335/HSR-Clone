@@ -12,7 +12,7 @@
 #include <unordered_set>
 #include <tuple>
 #include <vector>
-#include "../../../entities/Entity.hpp"
+#include "../../../entities/Combatant.hpp"
 #include "../../../entities/Character.hpp"
 #include "../../../entities/CharacterLineup.hpp"
 #include "../../../entities/CharacterEnums.hpp"
@@ -115,11 +115,13 @@ void TestingEnvironment::displayWin() {
     std::unique_ptr<DanHengHunt> danheng = std::make_unique<DanHengHunt>(generate_short_id());
     std::unique_ptr<Natasha> natasha = std::make_unique<Natasha>(generate_short_id());
 
+
     CharacterLineup lineup;                 // declared before session, so it outlives it
     lineup.placeAlly(std::move(stelle));
     lineup.placeAlly(std::move(march));
     lineup.placeAlly(std::move(danheng));
     lineup.placeAlly(std::move(natasha));
+    
 
     /*
         Session properties
@@ -127,7 +129,7 @@ void TestingEnvironment::displayWin() {
         std::vector<std::unique_ptr<Enemy>> enemies;
         std::vector<std::unique_ptr<EnemyLineup>> waves;
 
-        std::deque<Entity*> entityActionBar;
+        std::deque<Combatant*> entityActionBar;
 
         size_t waveNow = 0;
         int currentId = 0;
@@ -153,11 +155,12 @@ void TestingEnvironment::displayWin() {
     // loop each character turn, different from keybaord loops
     bool endTurn = false;
     // Action Bar
-    auto actionBar = session.getEntityActionBar();
+    const auto& actionBar = session.getEntityActionBar();
+
     // Always first character first for testing
+
     auto entity = actionBar[0];
     auto character = dynamic_cast<Character*>(entity);
-    auto enemy = dynamic_cast<Enemy*>(entity);
     // If game is done
     bool gameDone = false;
 

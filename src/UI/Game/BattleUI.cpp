@@ -5,8 +5,9 @@
 #include <unordered_set>
 #include <sstream>
 #include <ncurses/curses.h>
+#include <format>
 #include "../../entities/CharacterEnums.hpp"
-#include "../../entities/Entity.hpp"
+#include "../../entities/Combatant.hpp"
 #include "../../helpers/magic_enum.hpp"
 #include "../../entities/EnemyLineup.hpp"
 #include "../Color/StartColors.hpp"
@@ -112,7 +113,7 @@ enum class Panel {
 
 
 
-void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, bool& endTurn, 
+void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, bool& endTurn, 
     Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked) {
 
     keypad(actionwin, TRUE);   
@@ -125,9 +126,9 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
     // Action Bar
     const auto& entityActionBar = session.getEntityActionBar();
 
-    Entity* active = entityActionBar.empty() ? nullptr : entityActionBar.front();
+    Combatant* active = entityActionBar.empty() ? nullptr : entityActionBar.front();
 
-    auto draw = [&](Entity* entity, int& abilityHighlight, int& cursor) {
+    auto draw = [&](Combatant* entity, int& abilityHighlight, int& cursor) {
 
 
         auto printCharacterName = [&](WINDOW* window, int y, int x, Character* pCharacter) {
@@ -146,9 +147,12 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
             mvwprintw(turnwin, row, 1, "%s", i == 0 ? ">" : " ");
             if (character) {
                 printCharacterName(turnwin, row, 3, character);
+                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", character->getActionLeft()).c_str());
             } else {
                 mvwprintw(turnwin, row, 3, "%.17s", entityActionBar[i]->getName().c_str());
+                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", entityActionBar[i]->getActionLeft()).c_str());
             }
+            
         }
 
         // ---- ENEMIES ----
@@ -194,7 +198,7 @@ void BattleUI::battleWin(Entity* entity, int& abilityHighlight, int& cursor, boo
         }
 
 
-        // ---- ACTION ----
+        // ---- ACTION BAR ----
         drawPanel(actionwin, "ACTION");
         int buttonIndent = 2;
         for(int i = 0; i < (int)buttons.size(); i++) {

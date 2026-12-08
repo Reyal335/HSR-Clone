@@ -18,7 +18,7 @@ protected:
     int health;
     int atk;
     int def;
-    int spd;
+    double spd;
     int crit;
     int shield;
     int ultCharge;
@@ -26,8 +26,8 @@ protected:
 
     // Gametime non user-facing stats
     int distance = 10000;
-    int baseActionValue;
-    int actionLeft;
+    double baseActionValue;
+    double actionLeft;
 
     Combatant(std::string id, std::string name,
               int baseHealth, int baseAtk, int baseDef, int baseSpd,
@@ -46,9 +46,11 @@ public:
     int getMaxHealth() const;
     int getAtk() const;
     int getDef() const;
-    int getSpd() const;
+    double getSpd() const;
     int getCrit() const;
     int getShield() const;
     int getUltCharge() const;
     bool isAlive() const;
+
+    double getActionLeft() const;
 };

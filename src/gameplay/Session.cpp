@@ -11,16 +11,18 @@
 
 class EnemyLineup;
 class ActionBar;
-class Entity;
 
 // Gameplay Loop
 void Session::startSession(int nwaves, int nenemies) {
-
+    for (auto& character : characters.getLineup()) {
+        character->setActionValue();
+    }
     // Create enemy lineup
     for (int i = 1; i <= nwaves; i++) {
         std::unique_ptr<EnemyLineup> enemyLineup = std::make_unique<EnemyLineup>();
         for (int e = 0; e < nenemies; e++) {
             std::unique_ptr<VoidReaver> voidReaver = std::make_unique<VoidReaver>(generate_short_id(8));
+            voidReaver->setActionValue();
             enemyLineup->placeEnemy(std::move(voidReaver));
         }
         waves.push_back(std::move(enemyLineup));
@@ -59,6 +61,6 @@ void Session::startSession(int nwaves, int nenemies) {
         waveNow++;
     }
 
-    const std::deque<Entity*>& Session::getEntityActionBar() {
+    const std::deque<Combatant*>& Session::getEntityActionBar() {
         return actionBar.getQueue();
     };

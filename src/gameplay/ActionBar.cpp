@@ -2,14 +2,15 @@
 #include "../entities/Character.hpp"
 #include "../entities/CharacterLineup.hpp"
 #include "../entities/Enemy.hpp"
-#include "../entities/Entity.hpp"
+#include "../entities/Combatant.hpp"
 #include <deque>
 #include <memory>
 #include <iostream>
+#include <algorithm>
 
 class CharacterLineup;
 
-std::deque<Entity*>& ActionBar::getQueue() {
+std::deque<Combatant*>& ActionBar::getQueue() {
     return queue;
 }
 
@@ -43,4 +44,10 @@ void ActionBar::printQueue() {
         }
         std::cout << "  ]";
     }
+}
+
+void ActionBar::sortCombatants() {
+    std::sort(queue.begin(), queue.end(), [](const Combatant* a, const Combatant* b) {
+        return a->getActionLeft() < b->getActionLeft();
+    });
 }

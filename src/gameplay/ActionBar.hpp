@@ -1,18 +1,19 @@
 #pragma once
 #include <deque>
 #include <memory>
-#include "../entities/Entity.hpp"
+#include "../entities/Combatant.hpp"
 #include "../entities/Character.hpp"
 #include "../entities/Enemy.hpp"
+#include "../entities/Combatant.hpp"
 
 class Character;
 class CharacterLineup;
 class Enemy;
-class Entity;
+class Combatant;
 
 class ActionBar {
 private:
-    std::deque<Entity*> queue;
+    std::deque<Combatant*> queue;
 
 public:
     void loadQueue(std::array<std::unique_ptr<Character>, 4>& characters, 
@@ -20,8 +21,9 @@ public:
 
     void printQueue();
 
-    std::deque<Entity*>& getQueue();
+    std::deque<Combatant*>& getQueue();
 
-    void moveEntities();
+    void sortCombatants();
 
+    
 };

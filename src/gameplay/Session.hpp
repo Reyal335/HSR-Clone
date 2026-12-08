@@ -5,12 +5,11 @@
 #include "../entities/Character.hpp"
 #include "../entities/Enemy.hpp"
 #include "../entities/EnemyLineup.hpp"
-#include "../entities/Entity.hpp"
+#include "../entities/Combatant.hpp"
 #include "ActionBar.hpp"
 
 class EnemyLineup;
 class CharacterLineup;
-class Entity;
 
 class Session {
 private:
@@ -37,5 +36,5 @@ public:
     std::vector<std::unique_ptr<EnemyLineup>>& getWaves();
     EnemyLineup* getWaveNow();
     void setNextWave();
-    const std::deque<Entity*>& getEntityActionBar();
+    const std::deque<Combatant*>& getEntityActionBar();
 };

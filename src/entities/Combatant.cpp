@@ -31,7 +31,7 @@ void Combatant::endTurn(int actionSteps) {
 }
 
 void Combatant::updateSpd(int newSpd) {
-    actionLeft = actionLeft * (spd / newSpd);
+    actionLeft = actionLeft * static_cast<double>(spd) / newSpd;
     spd = newSpd;
 }
 
@@ -65,8 +65,10 @@ int Combatant::getHealth() const { return health; }
 int Combatant::getMaxHealth() const { return maxHealth; }
 int Combatant::getAtk() const { return atk; }
 int Combatant::getDef() const { return def; }
-int Combatant::getSpd() const { return spd; }
+double Combatant::getSpd() const { return spd; }
 int Combatant::getCrit() const { return crit; }
 int Combatant::getShield() const { return shield; }
 int Combatant::getUltCharge() const { return ultCharge; }
 bool Combatant::isAlive() const { return alive; }
+
+double Combatant::getActionLeft() const { return actionLeft; }
