@@ -38,7 +38,7 @@ public:
     void setActionValue();
     void calculateActionValue(double actionSteps);
     void updateSpd(int newSpd);
-    void endTurn(int actionSteps);
+    void endTurn();
     void takeDamage(int damage);
     void heal(int amount);
 

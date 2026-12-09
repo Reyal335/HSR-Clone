@@ -67,6 +67,6 @@ void Session::startSession(int nwaves, int nenemies) {
         waveNow++;
     }
 
-    const std::deque<Combatant*>& Session::getEntityActionBar() {
-        return actionBar.getQueue();
+    ActionBar& Session::getEntityActionBar() {
+        return actionBar;
     };

@@ -157,31 +157,32 @@ void TestingEnvironment::displayWin() {
     // loop each character turn, different from keybaord loops
     bool endTurn = false;
     // Action Bar
-    const auto& actionBar = session.getEntityActionBar();
+    auto& actionBar = session.getEntityActionBar();
 
     // Always first character first for testing
 
-    auto entity = actionBar[0];
-    auto character = dynamic_cast<Character*>(entity);
+    auto combatant = actionBar.getQueue()[0];
+    auto character = dynamic_cast<Character*>(combatant);
 
     CombatantTurn turn;
-    turn = (dynamic_cast<Character*>(entity) != nullptr) ? CombatantTurn::ALLY
+    turn = (dynamic_cast<Character*>(combatant) != nullptr) ? CombatantTurn::ALLY
         : CombatantTurn::ENEMY;
 
     // If game is done
     bool gameDone = false;
 
-
-
     // Default to Basic when game start
     int abilityHighlight = 0; 
-    auto currentAbility = character->getBasicInfo();
+    Basic* currentAbility;
+    if (turn == CombatantTurn::ALLY) {
+        currentAbility = character->getBasicInfo();
+    }
 
 
     // Whole Game Process
     while (running) {
         /// Loop per character turn
-        battleUI.battleWin(entity, abilityHighlight, cursor, 
+        battleUI.battleWin(combatant, abilityHighlight, cursor, 
             endTurn, currentAbility, targets, abilityInvoked, turn);
             
         // Continues or ends the game loop
@@ -191,10 +192,19 @@ void TestingEnvironment::displayWin() {
             abilityInvoked = false;
             abilityHighlight = 0;
             endTurn = false;          
-
             
             // get the next character first
             // character->endTurn(int actionSteps)  
+            auto recent = actionBar.getQueue().front();
+            recent->endTurn();
+            actionBar.getQueue().pop_front();
+            auto next = actionBar.getQueue().front();
+            actionBar.getQueue().push_front(recent);            
+            actionBar.updateAV(next->getActionLeft());
+            actionBar.sortCombatants();
+
+            combatant = next;
+
             running = true;
         } else { running = false; }
 

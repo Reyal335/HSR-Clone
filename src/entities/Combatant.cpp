@@ -26,10 +26,9 @@ void Combatant::calculateActionValue(double actionSteps) {
  }
 
  // Sets the next action value (with spd buffs and debuffs)
-void Combatant::endTurn(int actionSteps) {
+void Combatant::endTurn() {
     // have what the baseActionValue is change per start of character run
     setActionValue();
-    calculateActionValue(actionSteps);
 }
 
 void Combatant::updateSpd(int newSpd) {

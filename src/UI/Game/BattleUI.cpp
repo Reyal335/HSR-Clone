@@ -125,9 +125,9 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
     auto& characters = session.getCharacters();
 
     // Action Bar
-    const auto& entityActionBar = session.getEntityActionBar();
+    auto& entityActionBar = session.getEntityActionBar();
 
-    Combatant* active = entityActionBar.empty() ? nullptr : entityActionBar.front();
+    Combatant* active = entityActionBar.getQueue().empty() ? nullptr : entityActionBar.getQueue().front();
 
     auto draw = [&](Combatant* entity, int& abilityHighlight, int& cursor) {
 
@@ -141,17 +141,17 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
 
         // ---- TURN ORDER ----
         drawPanel(turnwin, "TURN ORDER");
-        for (int i = 0; i < (int)entityActionBar.size(); i++) {
+        for (int i = 0; i < (int)entityActionBar.getQueue().size(); i++) {
             int row = 2 + i * 2;
             if (row >= TOTAL_H - 1) break;
-            auto* character = dynamic_cast<Character*>(entityActionBar[i]);
+            auto* character = dynamic_cast<Character*>(entityActionBar.getQueue()[i]);
             mvwprintw(turnwin, row, 1, "%s", i == 0 ? ">" : " ");
             if (character) {
                 printCharacterName(turnwin, row, 3, character);
                 mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", character->getActionLeft()).c_str());
             } else {
-                mvwprintw(turnwin, row, 3, "%.17s", entityActionBar[i]->getName().c_str());
-                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", entityActionBar[i]->getActionLeft()).c_str());
+                mvwprintw(turnwin, row, 3, "%.17s", entityActionBar.getQueue()[i]->getName().c_str());
+                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", entityActionBar.getQueue()[i]->getActionLeft()).c_str());
             }
             
         }
