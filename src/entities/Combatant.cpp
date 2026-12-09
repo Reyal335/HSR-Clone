@@ -12,14 +12,16 @@ Combatant::Combatant(std::string id, std::string name,
     resetCombatStats();
 }
 
+// For character end turn/resetting action value
 void Combatant::setActionValue()
  {
     baseActionValue = distance/spd;
     actionLeft = baseActionValue;
  }
 
+// What moves the action value
  // Modifies the Action left. when character is closing in the distance
-void Combatant::calculateActionValue(int actionSteps) {
+void Combatant::calculateActionValue(double actionSteps) {
     actionLeft -= actionSteps;
  }
 

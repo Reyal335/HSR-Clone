@@ -51,3 +51,9 @@ void ActionBar::sortCombatants() {
         return a->getActionLeft() < b->getActionLeft();
     });
 }
+
+void ActionBar::updateAV(double av) {
+    for (auto& combatant : queue) {
+        combatant->calculateActionValue(av);
+    }
+}

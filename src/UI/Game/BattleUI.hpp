@@ -7,6 +7,7 @@
 #include "../../entities/CharacterEnums.hpp"
 #include "../../entities/Combatant.hpp"
 
+enum class CombatantTurn;
 
 class BattleUI : public Window {
 private:
@@ -34,6 +35,6 @@ public:
     void characterTurn();
     void endWindow();
     void battleWin(Combatant* entity, int& highlight, int& target, bool& endTurn, 
-        Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked);
+        Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn);
     void displayWin() override;
 };

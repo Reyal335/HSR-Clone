@@ -42,3 +42,8 @@ enum class Scope {
     Summon,
     AOE
 };
+
+enum class CombatantTurn {
+    ALLY,
+    ENEMY
+};

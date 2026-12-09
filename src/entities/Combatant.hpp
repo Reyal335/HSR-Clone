@@ -36,7 +36,7 @@ protected:
 public:
     void resetCombatStats();
     void setActionValue();
-    void calculateActionValue(int actionSteps);
+    void calculateActionValue(double actionSteps);
     void updateSpd(int newSpd);
     void endTurn(int actionSteps);
     void takeDamage(int damage);

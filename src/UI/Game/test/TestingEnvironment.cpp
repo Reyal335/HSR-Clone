@@ -109,6 +109,8 @@ enum class Panel {
 
 } // namespace
 
+enum class CombatantTurn;
+
 void TestingEnvironment::displayWin() {
     std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(generate_short_id());
     std::unique_ptr<March7thPres> march = std::make_unique<March7thPres>(generate_short_id());
@@ -161,8 +163,15 @@ void TestingEnvironment::displayWin() {
 
     auto entity = actionBar[0];
     auto character = dynamic_cast<Character*>(entity);
+
+    CombatantTurn turn;
+    turn = (dynamic_cast<Character*>(entity) != nullptr) ? CombatantTurn::ALLY
+        : CombatantTurn::ENEMY;
+
     // If game is done
     bool gameDone = false;
+
+
 
     // Default to Basic when game start
     int abilityHighlight = 0; 
@@ -173,18 +182,23 @@ void TestingEnvironment::displayWin() {
     while (running) {
         /// Loop per character turn
         battleUI.battleWin(entity, abilityHighlight, cursor, 
-            endTurn, currentAbility, targets, abilityInvoked);
+            endTurn, currentAbility, targets, abilityInvoked, turn);
             
         // Continues or ends the game loop
         // Some check if there are still enemies left
         if (!gameDone) {
             // Loop the deque
+            abilityInvoked = false;
+            abilityHighlight = 0;
+            endTurn = false;          
 
+            
+            // get the next character first
+            // character->endTurn(int actionSteps)  
             running = true;
         } else { running = false; }
 
-        abilityInvoked = false;
-        abilityHighlight = 0;
+
         // Action Queue will happen here to assign next character
     }        
 

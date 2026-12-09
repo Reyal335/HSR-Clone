@@ -43,7 +43,13 @@ void Session::startSession(int nwaves, int nenemies) {
         
     }
 
-
+    /* For starting session get action value of first one
+        and subract it from the others*/
+    actionBar.sortCombatants();
+    // AV to subtract    
+    double av = actionBar.getQueue()[0]->getActionLeft();
+    actionBar.updateAV(av);
+    actionBar.sortCombatants();
 }
 
     std::array<std::unique_ptr<Character>, 4>& Session::getCharacters() {

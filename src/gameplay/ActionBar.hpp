@@ -23,7 +23,9 @@ public:
 
     std::deque<Combatant*>& getQueue();
 
+    // Happens after every turn
     void sortCombatants();
-
     
+    // Happens Before sorting combatants
+    void updateAV(double av);    
 };

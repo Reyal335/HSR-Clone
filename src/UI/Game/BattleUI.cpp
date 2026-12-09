@@ -111,10 +111,11 @@ enum class Panel {
 
 } // namespace
 
+enum class CombatantTurn;
 
 
 void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, bool& endTurn, 
-    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked) {
+    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn) {
 
     keypad(actionwin, TRUE);   
     keypad(partywin, TRUE);   
@@ -201,14 +202,19 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
         // ---- ACTION BAR ----
         drawPanel(actionwin, "ACTION");
         int buttonIndent = 2;
-        for(int i = 0; i < (int)buttons.size(); i++) {
-            if (abilityHighlight == i) { wattron(actionwin, A_REVERSE);
-                mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
-                wattroff(actionwin, A_REVERSE);
-            } else mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
-            
-            buttonIndent += 18;
+        if (turn == CombatantTurn::ALLY) {
+            for(int i = 0; i < (int)buttons.size(); i++) {
+                if (abilityHighlight == i) { wattron(actionwin, A_REVERSE);
+                    mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
+                    wattroff(actionwin, A_REVERSE);
+                } else mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
+                
+                buttonIndent += 18;
+            }            
+        } else {
+            mvwprintw(actionwin, 1, buttonIndent, "Enemy is taking turn");
         }
+
         
         auto abilityInformation = [&](WINDOW* window, int y, int x, AbilityType type) {
             switch (type) {
@@ -310,6 +316,7 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
                         character->performSkill(battleContext);
                         break;
                 }
+                endTurn = true;
                 break;               
         }
         draw(entity, abilityHighlight, cursor);
