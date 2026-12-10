@@ -1,6 +1,6 @@
 {
     "code-runner.executorMap": {
-        "cpp": "cd \"$workspaceRoot\" && g++ -std=c++20 $(find src -name '*.cpp') -o program.exe -lncursesw && ./program.exe"
+        "cpp": "cd \"$workspaceRoot\" && g++ -std=c++20 $(find src -name '*.cpp') -o program.exe -lnotcurses-core && ./program.exe"
     },
     "code-runner.runInTerminal": true,
     "clangd.arguments": ["--query-driver=D:/msys64/ucrt64/bin/*"]

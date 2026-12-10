@@ -1,103 +1,58 @@
 #include "BattleUI.hpp"
+#include <algorithm>
+#include <cctype>
+#include <deque>
+#include <format>
 #include <iostream>
 #include <string>
-#include <vector>
 #include <unordered_set>
-#include <sstream>
-#include <ncurses/curses.h>
-#include <format>
+#include <vector>
 #include "../../entities/CharacterEnums.hpp"
 #include "../../entities/Combatant.hpp"
 #include "../../helpers/magic_enum.hpp"
 #include "../../entities/EnemyLineup.hpp"
-#include "../Color/StartColors.hpp"
+#include "../Color/Theme.hpp"
 
-// Battle screen layout:
+// Battle screen layout (panels are filled blocks; ◆ marks each header):
 //
-//  +- TURN ORDER -+-- ENEMIES -----------------------------+
-//  |              |   slot 0..4: name / HP / TG / Weak / ▲   |
-//  |              +-- PARTY -------------------------------+
-//  |              |   name / HP / EN / [n] ULT               |
-//  |              +-- ACTION ------------------------------+
-//  |              |   [Q] Basic [E] Skill ...        SP: * * |
-//  +--------------+----------------------------------------+
-//
-// The LOG panel isn't drawn yet; it will go in as one more window below PARTY.
+//  ◆ TURN ORDER   ◆ ENEMIES                          WAVE 1/1   ◆ TARGET
+//  ▶ St Stelle 0  [card A] [card B] [card C] [card D] [card E]  portrait, HP,
+//    M7 March 7th          ▲ TARGET                             SPD, weakness,
+//    VR Void ...            BLAST · 3 TARGETS                   who's in range
+//    ...          ◆ PARTY
+//                 [Stelle] [March 7th] [Dan Heng] [Natasha]
+//                 [Q] Basic  [E] Skill  [R] Ultimate   SP ◆◆◆◇◇  ◆ SKILL · BLAST
+//                 ◆ LOG                                          ability name,
+//                 › whatever the abilities wrote to std::cout    description
+//  ←→ target   Q basic   E skill   ⏎ confirm
 namespace {
-constexpr int ENEMY_SLOT_W = 16;   // 5 enemy slots across the ENEMIES panel
-constexpr int PARTY_SLOT_W = 20;   // up to 4 party members across the PARTY panel
-constexpr int SLOT_X0      = 3;    // left padding inside the panels
+
+// ---- Layout -----------------------------------------------------------------
+constexpr int LEFT_W   = 26;   // turn order column
+constexpr int RIGHT_W  = 32;   // target / ability column
+constexpr int ENEMY_H  = 10;
+constexpr int PARTY_H  = 10;
+constexpr int ACTION_H = 3;
+constexpr int MIN_LOG_H = 5;
+constexpr int ENEMY_SLOTS = 5;
+constexpr int PARTY_SLOTS = 4;
+constexpr int MIN_ENEMY_CARD = 16;
+constexpr int CARD_H = 7;
+
+constexpr int MIN_CENTER_W = ENEMY_SLOTS * MIN_ENEMY_CARD + 4;
+constexpr int MIN_W = 1 + LEFT_W + 1 + MIN_CENTER_W + 1 + RIGHT_W + 1;
+constexpr int MIN_H = 1 + ENEMY_H + 1 + PARTY_H + 1 + ACTION_H + 1 + MIN_LOG_H + 1;
 
 // ---- Placeholder stats ------------------------------------------------------
+// TODO: replace once Character/Enemy expose energy, toughness, weaknesses and
+// skill points.
 constexpr int DEMO_ENERGY[4]  = {6, 10, 3, 0};
 constexpr int DEMO_ENERGY_MAX = 10;
 constexpr int DEMO_SP         = 3;
 constexpr int MAX_SP          = 5;
-
-// Cursor glyphs. UTF-8 strings, so draw them with mvwprintw/waddstr (not waddch).
-constexpr const char* ALLY_CURSOR  = "►";
-constexpr const char* ENEMY_CURSOR = "▲";
-
-// Ally HP goes green -> yellow (half or less) -> red (quarter or less).
-short allyHpColor(int cur, int max) {
-    if (cur * 4 <= max) return BAR_HP_LOW;
-    if (cur * 2 <= max) return BAR_HP_MID;
-    return BAR_HP_HIGH;
-}
-
-// Draws "HP [████░░░░]" at (y, x), with the filled part in the given color pair.
-void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width,
-             short color, const char* fill = "█") {
-    int filled = (max > 0) ? (cur * width) / max : 0;
-    mvwprintw(win, y, x, "%s [", label);
-    for (int i = 0; i < width; i++) {
-        if (i < filled) {
-            wattron(win, COLOR_PAIR(color));
-            waddstr(win, fill);
-            wattroff(win, COLOR_PAIR(color));
-        } else {
-            wattron(win, A_DIM);
-            waddstr(win, "░");
-            wattroff(win, A_DIM);
-        }
-    }
-    waddch(win, ']');
-}
-
-// Screen columns a UTF-8 string takes up (continuation bytes don't count).
-int columns(const std::string& text) {
-    int count = 0;
-    for (unsigned char c : text) {
-        if ((c & 0xC0) != 0x80) count++;
-    }
-    return count;
-}
-
-// Prints text starting at (y, x), breaking lines between words so it stays
-// inside the window border.
-void drawWrapped(WINDOW* win, int y, int x, const std::string& text) {
-    const int width   = getmaxx(win) - x - 2;   // keep a gap before the right border
-    const int lastRow = getmaxy(win) - 2;       // last row above the bottom border
-
-    std::istringstream words(text);
-    std::string word, line;
-    while (y <= lastRow && words >> word) {
-        if (!line.empty() && columns(line) + 1 + columns(word) > width) {
-            mvwprintw(win, y++, x, "%s", line.c_str());
-            line.clear();
-        }
-        if (!line.empty()) line += ' ';
-        line += word;
-    }
-    if (y <= lastRow) mvwprintw(win, y, x, "%s", line.c_str());
-}
-
-// Clears a window, draws its border and puts the title in the top edge.
-void drawPanel(WINDOW* win, const char* title) {
-    werase(win);
-    box(win, 0, 0);
-    mvwprintw(win, 0, 2, " %s ", title);
-}
+constexpr int DEMO_TOUGHNESS     = 5;
+constexpr int DEMO_TOUGHNESS_MAX = 10;
+constexpr Element DEMO_WEAKNESS[] = {Element::Physical, Element::Ice};
 
 enum class Mode {
     NORMAL,
@@ -109,19 +64,157 @@ enum class Panel {
     ACTION
 };
 
+// How an enemy card is highlighted.
+enum class CardState { Idle, Splash, Target, Acting };
+
+std::string upper(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return s;
+}
+
+// Two-letter tag for a portrait: "March 7th" -> "M7", "Stelle" -> "St".
+std::string initials(const std::string& name) {
+    size_t space = name.find(' ');
+    if (space != std::string::npos && space + 1 < name.size()) {
+        return std::string{name[0], name[space + 1]};
+    }
+    return name.substr(0, 2);
+}
+
+// A boxed placeholder where character art would go.
+void portrait(tui::Canvas& c, int y, int x, int h, int w, const std::string& name,
+              uint32_t border, uint32_t fg) {
+    c.box(y, x, h, w, border);
+    std::string tag = initials(name);
+    c.text(y + h / 2, x + (w - tui::width(tag)) / 2, tag, fg, NCSTYLE_BOLD);
+}
+
+// "HP ━━━━━━━━━" across the card.
+void labelledBar(tui::Canvas& c, int y, const char* label, int cur, int max, uint32_t fill) {
+    c.text(y, 1, label, theme::MUTED);
+    c.bar(y, 4, c.w() - 5, cur, max, fill);
+}
+
+void statLine(tui::Canvas& c, int y, int x, const std::string& label, const std::string& value) {
+    int used = c.text(y, x, label, theme::MUTED);
+    c.text(y, x + used + 1, value, theme::TEXT);
+}
+
+void enemyCard(tui::Canvas card, Enemy* enemy, const std::string& label, CardState state) {
+    const bool alive = enemy->isAlive();
+    if (state == CardState::Target || state == CardState::Acting) card.fill(theme::SELECT);
+    else if (state == CardState::Splash) card.fill(theme::CARD);
+
+    card.text(0, 1, label, alive ? theme::TEXT : theme::FAINT, NCSTYLE_BOLD);
+
+    uint32_t border = theme::LINE;
+    if (state == CardState::Target) border = theme::CYAN;
+    if (state == CardState::Acting) border = theme::GOLD;
+    portrait(card, 1, 1, 3, 7, enemy->getName(), border, alive ? theme::MUTED : theme::FAINT);
+
+    statLine(card, 1, 9, "HP", std::to_string(enemy->getHealth()));
+    for (int i = 0; i < 2; i++) {   // TODO: real weaknesses
+        card.text(2 + i, 9, theme::elementTag(DEMO_WEAKNESS[i]), theme::element(DEMO_WEAKNESS[i]));
+    }
+
+    labelledBar(card, 4, "HP", enemy->getHealth(), enemy->getMaxHealth(), theme::RED);
+    labelledBar(card, 5, "TG", DEMO_TOUGHNESS, DEMO_TOUGHNESS_MAX, theme::WHITE);   // TODO: real toughness
+
+    if (!alive)                          card.text(6, 1, "× DEFEATED", theme::FAINT);
+    else if (state == CardState::Acting) card.text(6, 1, "● ACTING", theme::GOLD, NCSTYLE_BOLD);
+    else if (state != CardState::Idle)   card.text(6, 1, "▲ TARGET", theme::CYAN, NCSTYLE_BOLD);
+}
+
+void partyCard(tui::Canvas card, Character* character, int slot, bool isActive) {
+    if (isActive) card.fill(theme::SELECT);
+    const uint32_t elem = theme::element(character->getElement());
+
+    int x = 1;
+    if (isActive) x += card.text(0, x, "▶ ", theme::GOLD, NCSTYLE_BOLD);
+    card.text(0, x, character->getName(), isActive ? theme::GOLD : theme::TEXT, NCSTYLE_BOLD);
+    card.textRight(0, card.w() - 1, theme::elementTag(character->getElement()), elem);
+
+    portrait(card, 1, 1, 3, 8, character->getName(), isActive ? elem : theme::LINE, elem);
+    statLine(card, 1, 10, "HP", std::to_string(character->getHealth()));
+    statLine(card, 2, 10, "ATK", std::to_string(character->getAtk()));
+    statLine(card, 3, 10, "SPD", std::format("{:.0f}", character->getSpd()));
+
+    // Health
+    const int hp = character->getHealth(), maxHp = character->getMaxHealth();
+    labelledBar(card, 4, "HP", hp, maxHp, theme::allyHp(hp, maxHp));
+
+    // TODO: real energy
+    const bool ultReady = DEMO_ENERGY[slot] >= DEMO_ENERGY_MAX;
+    labelledBar(card, 5, "EN", DEMO_ENERGY[slot], DEMO_ENERGY_MAX, ultReady ? theme::GOLD : theme::CYAN);
+
+    const std::string key = "[" + std::to_string(slot + 1) + "] ";
+    int kx = 1 + card.text(6, 1, key, ultReady ? theme::GOLD : theme::FAINT, NCSTYLE_BOLD);
+    if (ultReady) card.text(6, kx, "◆ ULT READY", theme::GOLD, NCSTYLE_BOLD);
+    else          card.text(6, kx, "ULT", theme::FAINT);
+}
+
+// The scrolling log: whatever the game printed during this battle, newest last.
+void drawLog(tui::Canvas area, size_t logStart) {
+    tui::Canvas inner = tui::panel(area, "LOG");
+    std::vector<std::string> lines = tui::logLines();
+    if (logStart >= lines.size()) {
+        inner.text(0, 0, "Nothing has happened yet.", theme::FAINT, NCSTYLE_ITALIC);
+        return;
+    }
+
+    struct Row { std::string text; bool first; bool newest; };
+    std::vector<Row> rows;
+    for (size_t i = logStart; i < lines.size(); i++) {
+        std::vector<std::string> wrapped = tui::wrap(lines[i], inner.w() - 2);
+        for (size_t r = 0; r < wrapped.size(); r++) {
+            rows.push_back({wrapped[r], r == 0, i + 1 == lines.size()});
+        }
+    }
+
+    const int shown = std::min<int>(static_cast<int>(rows.size()), inner.h());
+    const size_t from = rows.size() - shown;
+    for (int i = 0; i < shown; i++) {
+        const Row& row = rows[from + i];
+        if (row.first) inner.text(i, 0, "›", theme::FAINT);
+        inner.text(i, 2, row.text, row.newest ? theme::TEXT : theme::MUTED);
+    }
+}
+
+// Portrait and stats of one enemy, for the right-hand column.
+void enemyDetail(tui::Canvas& c, Enemy* enemy, const std::string& label, int slot, uint32_t accent) {
+    portrait(c, 1, 0, 5, 10, enemy->getName(), accent, accent);
+
+    c.text(1, 12, label, theme::TEXT, NCSTYLE_BOLD);
+    c.text(2, 12, std::string("Enemy · slot ") + static_cast<char>('A' + slot), theme::MUTED);
+    statLine(c, 4, 12, "HP", std::to_string(enemy->getHealth()) + "/" +
+                                 std::to_string(enemy->getMaxHealth()));
+    statLine(c, 5, 12, "SPD", std::format("{:.0f}", enemy->getSpd()));
+
+    c.bar(7, 0, c.w(), enemy->getHealth(), enemy->getMaxHealth(), theme::RED);
+
+    c.text(9, 0, "WEAK", theme::FAINT);
+    int x = 6;
+    for (Element e : DEMO_WEAKNESS) {   // TODO: real weaknesses
+        x += c.text(9, x, theme::elementTag(e), theme::element(e), NCSTYLE_BOLD) + 1;
+    }
+    statLine(c, 10, 0, "ATK ", std::to_string(enemy->getAtk()));
+    statLine(c, 10, 14, "DEF", std::to_string(enemy->getDef()));
+    statLine(c, 11, 0, "AV  ", std::format("{:.0f}", enemy->getActionLeft()));
+    statLine(c, 11, 14, "ID ", enemy->getId());
+}
+
 } // namespace
 
 enum class CombatantTurn;
 
 
-void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, bool& endTurn, 
+void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn,
     Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn) {
 
-    keypad(actionwin, TRUE);   
-    keypad(partywin, TRUE);   
     auto& currentWave = session.getWaveNow()->getLineup();
-    auto character = dynamic_cast<Character*>(entity);
-    auto enemy = dynamic_cast<Enemy*>(entity);
+    auto character = dynamic_cast<Character*>(combatant);
+    auto enemy = dynamic_cast<Enemy*>(combatant);
     auto& characters = session.getCharacters();
 
     // Action Bar
@@ -129,165 +222,258 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
 
     Combatant* active = entityActionBar.getQueue().empty() ? nullptr : entityActionBar.getQueue().front();
 
-    auto draw = [&](Combatant* entity, int& abilityHighlight, int& cursor) {
+    // Wave slot of an enemy in the current wave, or -1.
+    auto slotOf = [&](const Combatant* c) {
+        for (int i = 0; i < (int)currentWave.size(); i++) {
+            if (currentWave[i].get() == c) return i;
+        }
+        return -1;
+    };
+    // Every enemy shares a name, so enemies are labelled by their slot: "Void Ranger B".
+    auto labelOf = [&](const Combatant* c) {
+        int slot = slotOf(c);
+        if (slot < 0 || !dynamic_cast<const Enemy*>(c)) return c->getName();
+        return c->getName() + " " + static_cast<char>('A' + slot);
+    };
 
+    auto draw = [&](Combatant* combatant, int& abilityHighlight, int& cursor) {
 
-        auto printCharacterName = [&](WINDOW* window, int y, int x, Character* pCharacter) {
-                int pair = static_cast<int>(pCharacter->getElement()) + 1;
-                wattron(window, COLOR_PAIR(pair));
-                mvwprintw(window, y, 3, "%.17s", pCharacter->getName().c_str());
-                wattroff(window, COLOR_PAIR(pair));
-        };
+        // ---- Targets: which enemy slots the current ability would hit ----
+        targets.clear();
+        for (int i = 0; i < (int)currentWave.size(); i++) {
+            if (!currentWave[i]) continue;   // empty slot
+            if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
+                targets.insert(i);
+            } else if (ability->getScope() == Scope::Blast && (cursor - 1 <= i && cursor + 1 >= i)) {
+                targets.insert(i);
+            }
+        }
+
+        tui::Canvas root = screen.begin();
+        if (!tui::requireSize(root, MIN_H, MIN_W)) {
+            tui::render();
+            return;
+        }
+
+        const bool allyTurn = (turn == CombatantTurn::ALLY);
+        const int contentH = root.h() - 2;                 // row 0 is margin, last row is hints
+        const int centerW  = root.w() - 4 - LEFT_W - RIGHT_W;
+        const int xLeft = 1, xCenter = xLeft + LEFT_W + 1, xRight = xCenter + centerW + 1;
+        const int yParty  = 1 + ENEMY_H + 1;
+        const int yAction = yParty + PARTY_H + 1;
+        const int yLog    = yAction + ACTION_H + 1;
 
         // ---- TURN ORDER ----
-        drawPanel(turnwin, "TURN ORDER");
-        for (int i = 0; i < (int)entityActionBar.getQueue().size(); i++) {
-            int row = 2 + i * 2;
-            if (row >= TOTAL_H - 1) break;
-            auto* character = dynamic_cast<Character*>(entityActionBar.getQueue()[i]);
-            mvwprintw(turnwin, row, 1, "%s", i == 0 ? ">" : " ");
-            if (character) {
-                printCharacterName(turnwin, row, 3, character);
-                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", character->getActionLeft()).c_str());
-            } else {
-                mvwprintw(turnwin, row, 3, "%.17s", entityActionBar.getQueue()[i]->getName().c_str());
-                mvwprintw(turnwin, row, TURN_W - 5, "%s", std::format("{:.0f}", entityActionBar.getQueue()[i]->getActionLeft()).c_str());
+        {
+            tui::Canvas inner = tui::panel(root.sub(1, xLeft, contentH, LEFT_W), "TURN ORDER");
+            auto& queue = entityActionBar.getQueue();
+            const int step = ((int)queue.size() * 2 <= inner.h() - 3) ? 2 : 1;
+            for (int i = 0; i < (int)queue.size(); i++) {
+                const int row = 1 + i * step;
+                if (row >= inner.h() - 2) break;
+
+                Combatant* entry = queue[i];
+                auto* ally = dynamic_cast<Character*>(entry);
+                const bool first = (i == 0);
+                const uint32_t rowBg = first ? theme::SELECT : inner.bg();
+                if (first) inner.fillRow(row, rowBg);
+
+                if (first) inner.text(row, 0, "▶", theme::GOLD, rowBg, NCSTYLE_BOLD);
+                inner.text(row, 2, initials(entry->getName()),
+                           ally ? theme::element(ally->getElement()) : theme::RED,
+                           theme::CARD, NCSTYLE_BOLD);
+                inner.text(row, 5, labelOf(entry),
+                           first ? theme::TEXT : (ally ? theme::TEXT : theme::MUTED),
+                           rowBg, first ? NCSTYLE_BOLD : NCSTYLE_NONE);
+
+                std::string av = std::format("{:.0f}", entry->getActionLeft());
+                inner.text(row, inner.w() - tui::width(av), av,
+                           first ? theme::GOLD : theme::MUTED, rowBg,
+                           first ? NCSTYLE_BOLD : NCSTYLE_NONE);
             }
-            
+            inner.text(inner.h() - 1, 0, "AV · lower acts sooner", theme::FAINT);
         }
 
         // ---- ENEMIES ----
-        drawPanel(enemywin, "ENEMIES");
-        targets.clear();
-        for (int i = 0; i < (int)currentWave.size(); i++) {
-            if (!currentWave[i]) continue;   // empty slot, draw nothing
+        {
+            const auto& waves = session.getWaves();
+            int waveIndex = 0;
+            for (int i = 0; i < (int)waves.size(); i++) {
+                if (waves[i].get() == session.getWaveNow()) waveIndex = i;
+            }
+            std::string wave = "WAVE " + std::to_string(waveIndex + 1) + "/" + std::to_string(waves.size());
 
-            int x = SLOT_X0 + i * ENEMY_SLOT_W;
-            auto* waveEnemy = currentWave[i].get();
-            mvwprintw(enemywin, 2, x, "%.15s", waveEnemy->getName().c_str());
-            drawBar(enemywin, 3, x, "HP", waveEnemy->getHealth(), waveEnemy->getMaxHealth(), 10, BAR_ENEMY_HP);
-            drawBar(enemywin, 4, x, "TG", 5, 10, 10, BAR_TOUGHNESS);   // TODO: real toughness
-            mvwprintw(enemywin, 5, x, "Weak: PHY ICE"); // TODO: real weaknesses
-            if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
-                targets.insert(i);
-                mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
-            } else if (ability->getScope() == Scope::Blast && (cursor - 1 <= i && cursor + 1 >= i)) {
-                targets.insert(i);
-                mvwprintw(enemywin, 6, x + 6, "%s", ENEMY_CURSOR);
+            tui::Canvas inner = tui::panel(root.sub(1, xCenter, ENEMY_H, centerW), "ENEMIES", wave);
+            const int slotW = inner.w() / ENEMY_SLOTS;
+            for (int i = 0; i < (int)currentWave.size(); i++) {
+                if (!currentWave[i]) continue;   // empty slot, draw nothing
+
+                Enemy* waveEnemy = currentWave[i].get();
+                CardState state = CardState::Idle;
+                if (!allyTurn && waveEnemy == enemy)  state = CardState::Acting;
+                else if (allyTurn && targets.count(i)) state = (i == cursor) ? CardState::Target
+                                                                              : CardState::Splash;
+                enemyCard(inner.sub(1, i * slotW, CARD_H, slotW - 1), waveEnemy, labelOf(waveEnemy), state);
+            }
+
+            const int footer = 1 + CARD_H;
+            if (allyTurn) {
+                std::string summary = upper(ability->printScope()) + " · " +
+                                      std::to_string(targets.size()) +
+                                      (targets.size() == 1 ? " TARGET" : " TARGETS");
+                inner.textCenter(footer, summary, theme::CYAN, NCSTYLE_BOLD);
+            } else {
+                inner.textCenter(footer, upper(labelOf(combatant)) + " IS ACTING", theme::GOLD, NCSTYLE_BOLD);
             }
         }
 
         // ---- PARTY ----
-        drawPanel(partywin, "PARTY");
-        for (int i = 0; i < (int)characters.size() && i < 4; i++) {
-            int x = SLOT_X0 + i * PARTY_SLOT_W;
-            bool isActive = (active == characters[i].get());
-
-            mvwprintw(partywin, 2, x, "%s", isActive ? ALLY_CURSOR : " ");
-            int pair = static_cast<int>(characters[i]->getElement()) + 1;
-            wattron(partywin, COLOR_PAIR(pair));
-            mvwprintw(partywin, 2, x + 2, "%.15s", characters[i]->getName().c_str());
-            wattroff(partywin, COLOR_PAIR(pair));
-
-            drawBar(partywin, 3, x, "HP", characters[i]->getHealth(), characters[i]->getMaxHealth(), 10,
-                    allyHpColor(characters[i]->getHealth(), characters[i]->getMaxHealth()));
-            drawBar(partywin, 4, x, "EN", DEMO_ENERGY[i], DEMO_ENERGY_MAX, 10,
-                    DEMO_ENERGY[i] >= DEMO_ENERGY_MAX ? BAR_ENERGY_FULL : BAR_ENERGY, "▓");   // TODO: real energy
-
-            bool ultReady = DEMO_ENERGY[i] >= DEMO_ENERGY_MAX;
-            mvwprintw(partywin, 6, x, "[%d] ULT %s", i + 1, ultReady ? "READY" : "--");
+        {
+            tui::Canvas inner = tui::panel(root.sub(yParty, xCenter, PARTY_H, centerW), "PARTY");
+            const int slotW = inner.w() / PARTY_SLOTS;
+            for (int i = 0; i < (int)characters.size() && i < PARTY_SLOTS; i++) {
+                if (!characters[i]) continue;
+                partyCard(inner.sub(1, i * slotW, CARD_H, slotW - 1), characters[i].get(), i,
+                          active == characters[i].get());
+            }
         }
-
 
         // ---- ACTION BAR ----
-        drawPanel(actionwin, "ACTION");
-        int buttonIndent = 2;
-        if (turn == CombatantTurn::ALLY) {
-            for(int i = 0; i < (int)buttons.size(); i++) {
-                if (abilityHighlight == i) { wattron(actionwin, A_REVERSE);
-                    mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
-                    wattroff(actionwin, A_REVERSE);
-                } else mvwprintw(actionwin, 1, buttonIndent, "%s", std::get<0>(buttons[i]).c_str());
-                
-                buttonIndent += 18;
-            }            
-        } else {
-            mvwprintw(actionwin, 1, buttonIndent, "Enemy is taking turn");
-        }
+        {
+            tui::Canvas bar = root.sub(yAction, xCenter, ACTION_H, centerW);
+            bar.fill(theme::PANEL);
+            if (allyTurn) {
+                int x = 2;
+                for (int i = 0; i < (int)buttons.size(); i++) {
+                    const std::string label = " " + std::get<0>(buttons[i]) + " ";
+                    if (abilityHighlight == i) x += bar.text(1, x, label, theme::ON_GOLD, theme::GOLD, NCSTYLE_BOLD);
+                    else                       x += bar.text(1, x, label, theme::TEXT, theme::CARD, NCSTYLE_NONE);
+                    x += 2;
+                }
 
-        
-        auto abilityInformation = [&](WINDOW* window, int y, int x, AbilityType type) {
-            switch (type) {
-                case AbilityType::Basic:
-                    mvwprintw(window, 3, 2, "%s", character->getBasicInfo()->getName().c_str());
-                    drawWrapped(window, 5, 2, character->getBasicInfo()->getDescription());
-                    break;
-                case AbilityType::Skill:
-                    mvwprintw(window, 3, 2, "%s", character->getSkillInfo()->getName().c_str());
-                    drawWrapped(window, 5, 2, character->getSkillInfo()->getDescription());
-                    break;
-                case AbilityType::Ultimate:
-                    // mvwprintw(window, 3, 2, "%s", character->getBasicInfo()["name"].c_str());
-                    // mvwprintw(window, 5, 2, "%s", character->getBasicInfo()["description"].c_str());
-                    break;
-                case AbilityType::EnemyUltimate:
-                    break;
+                // "SKILL POINTS  ◆ ◆ ◆ ◇ ◇  3/5", right-aligned
+                std::string count = std::to_string(DEMO_SP) + "/" + std::to_string(MAX_SP);   // TODO: real skill points
+                int xe = bar.w() - 2 - tui::width(count);
+                bar.text(1, xe, count, theme::TEXT, NCSTYLE_BOLD);
+                xe -= 2 + (MAX_SP * 2 - 1);
+                for (int i = 0; i < MAX_SP; i++) {
+                    bar.text(1, xe + i * 2, i < DEMO_SP ? "◆" : "◇", i < DEMO_SP ? theme::GOLD : theme::FAINT);
+                }
+                bar.textRight(1, xe - 2, "SKILL POINTS", theme::FAINT);
+            } else {
+                int x = 2 + bar.text(1, 2, "● ", theme::GOLD);
+                x += bar.text(1, x, labelOf(combatant), theme::TEXT, NCSTYLE_BOLD);
+                bar.text(1, x, " · enemy is taking turn...", theme::MUTED);
+                bar.textRight(1, bar.w() - 2, "⏎ continue", theme::FAINT);
             }
-        };
+        }
 
-        // ---- Description -----
-        drawPanel(descwin, "INFORMATION");
-        if (character) {
-            printCharacterName(descwin, 1, 2, character);
+        // ---- LOG ----
+        drawLog(root.sub(yLog, xCenter, contentH + 1 - yLog, centerW), logStart);
 
-            abilityInformation(descwin, 3, 2, std::get<1>(buttons[abilityHighlight]));
+        // ---- TARGET (or the acting enemy) ----
+        {
+            const int targetH = ENEMY_H + 1 + PARTY_H;
+            tui::Canvas area = root.sub(1, xRight, targetH, RIGHT_W);
+
+            if (allyTurn) {
+                tui::Canvas inner = tui::panel(area, "TARGET", std::to_string(targets.size()) + " IN RANGE",
+                                               theme::CYAN);
+                // Show the slot under the cursor, or the nearest one that's hit.
+                int primary = targets.count(cursor) ? cursor : -1;
+                if (primary < 0 && !targets.empty()) primary = *std::min_element(targets.begin(), targets.end());
+
+                if (primary < 0) {
+                    inner.paragraph(1, 0, inner.w(), 3, "No enemy in range. Move the cursor with ← →.",
+                                    theme::FAINT);
+                } else {
+                    Enemy* target = currentWave[primary].get();
+                    enemyDetail(inner, target, labelOf(target), primary, theme::CYAN);
+
+                    // Everyone the ability would hit, in slot order.
+                    std::vector<int> hit(targets.begin(), targets.end());
+                    std::sort(hit.begin(), hit.end());
+                    int row = 13;
+                    inner.text(row, 0, "◆ ", theme::GOLD);
+                    inner.text(row, 2, "IN RANGE", theme::MUTED, NCSTYLE_BOLD);
+                    for (int slot : hit) {
+                        if (++row >= inner.h()) break;
+                        Enemy* e = currentWave[slot].get();
+                        inner.text(row, 0, "▲", slot == cursor ? theme::CYAN : theme::FAINT);
+                        inner.text(row, 2, labelOf(e), slot == cursor ? theme::TEXT : theme::MUTED);
+                        inner.textRight(row, inner.w(), e->getId(), theme::FAINT);
+                    }
+                }
+            } else if (enemy) {
+                tui::Canvas inner = tui::panel(area, "ACTING", "ENEMY TURN", theme::GOLD);
+                enemyDetail(inner, enemy, labelOf(enemy), slotOf(enemy), theme::GOLD);
+            } else {
+                tui::panel(area, "ACTING");
+            }
+        }
+
+        // ---- ABILITY INFORMATION ----
+        {
+            tui::Canvas area = root.sub(yAction, xRight, contentH + 1 - yAction, RIGHT_W);
+            if (character) {
+                Ability* info = nullptr;
+                AbilityType type = std::get<1>(buttons[abilityHighlight]);
+                switch (type) {
+                    case AbilityType::Basic:    info = character->getBasicInfo(); break;
+                    case AbilityType::Skill:    info = character->getSkillInfo(); break;
+                    case AbilityType::Ultimate:
+                    case AbilityType::EnemyUltimate:
+                        break;
+                }
+
+                std::string title = upper(std::string(magic_enum::enum_name(type)));
+                if (info) {
+                    title += " · " + upper(info->printScope());
+                    const Element elem = info->getElement();
+                    tui::Canvas inner = tui::panel(area, title, theme::elementTag(elem), theme::element(elem));
+                    inner.text(1, 0, info->getName(), theme::element(elem), NCSTYLE_BOLD);
+                    inner.text(2, 0, character->getName() + " · " + info->printElement(), theme::MUTED);
+                    const int room = inner.h() - 4 - (abilityInvoked ? 2 : 0);
+                    inner.paragraph(4, 0, inner.w(), room, info->getDescription(), theme::TEXT);
+                } else {
+                    tui::Canvas inner = tui::panel(area, title);
+                    inner.text(1, 0, "Not available yet.", theme::FAINT, NCSTYLE_ITALIC);
+                }
+            } else {
+                tui::Canvas inner = tui::panel(area, "ENEMY TURN");
+                inner.text(1, 0, labelOf(combatant), theme::TEXT, NCSTYLE_BOLD);
+                inner.paragraph(2, 0, inner.w(), 2, "is taking its turn.", theme::MUTED);
+                inner.text(4, 0, "Press ⏎ to continue.", theme::FAINT);
+            }
+            if (abilityInvoked) {
+                root.text(root.h() - 3, xRight + 2, "✓ Ability invoked", theme::GREEN, theme::PANEL, NCSTYLE_BOLD);
+            }
+        }
+
+        // ---- Key hints ----
+        tui::Canvas hintRow = root.sub(root.h() - 1, 0, 1, root.w());
+        if (allyTurn) {
+            tui::hints(hintRow, {{"←→", "target"}, {"Q", "basic"}, {"E", "skill"}, {"⏎", "confirm"}},
+                       "ctrl+c quit");
         } else {
-            mvwprintw(descwin, 1, 2, "%s", enemy->getName().c_str());
-        }
-        // Loop through targets set 
-        int initDescIndent = 2;
-
-        for (const auto& target: targets) {
-            std::string enemy = currentWave[target]->getName();
-            std::string enemyId = currentWave[target]->getId();
-            mvwprintw(descwin, TOTAL_H - initDescIndent, 2, "%s %s", enemy.c_str(), enemyId.c_str());
-            initDescIndent++;
+            tui::hints(hintRow, {{"⏎", "continue"}}, "ctrl+c quit");
         }
 
-        if (abilityInvoked) mvwprintw(descwin, TOTAL_H - 8, 2, "Ability Invoked");
-        // mvwprintw(descwin, TOTAL_H - 2, 2, "%s", std::string(magic_enum::enum_name(ability.getAbilityType())).c_str());
-
-        
-        
-
-        std::string sp = "SP: ";
-        for (int i = 0; i < MAX_SP; i++) {
-            sp += (i < DEMO_SP) ? '*' : '-';   // TODO: real skill points
-            if (i < MAX_SP - 1) sp += ' ';
-        }
-        mvwprintw(actionwin, 1, MAIN_W - 2 - (int)sp.size(), "%s", sp.c_str());
-
-        
-
-        wrefresh(turnwin);
-        wrefresh(enemywin);
-        wrefresh(partywin);
-        wrefresh(actionwin);
-        wrefresh(descwin);
+        tui::render();
     };
 
-    draw(entity, abilityHighlight, cursor);
+    draw(combatant, abilityHighlight, cursor);
 
     // Each character loop
     while (!endTurn) {
-        int ch = wgetch(actionwin);
+        uint32_t ch = tui::readKey();
 
         // implement dedicated function characterChoice()
         switch(ch) {
-            case KEY_RIGHT:
+            case NCKEY_RIGHT:
                 cursor = std::min(cursor + 1, (int)currentWave.size() - 1);
                 break;
-            case KEY_LEFT:
+            case NCKEY_LEFT:
                 cursor = std::max(0, cursor - 1);
                 break;
             case 'Q':
@@ -301,25 +487,28 @@ void BattleUI::battleWin(Combatant* entity, int& abilityHighlight, int& cursor, 
                 abilityHighlight = 1;
                 break;
             // The enter key pressed
-            case '\n':
-            case '\r':
-            case KEY_ENTER:
+            case NCKEY_ENTER: {
                 abilityInvoked = true;
                 BattleContext battleContext = {
                     character,  nullptr, currentWave, characters, targets
                 };
-                switch (abilityHighlight) {
-                    case 0:
-                        character->performBasic(battleContext);
-                        break;
-                    case 1:
-                        character->performSkill(battleContext);
-                        break;
+                tui::logBreak();   // each action's messages start on a new LOG line
+                if (turn == CombatantTurn::ALLY) {
+                    switch (abilityHighlight) {
+                        case 0:
+                            character->performBasic(battleContext);
+                            break;
+                        case 1:
+                            character->performSkill(battleContext);
+                            break;
+                    }
                 }
+
                 endTurn = true;
-                break;               
+                break;
+            }
         }
-        draw(entity, abilityHighlight, cursor);
+        draw(combatant, abilityHighlight, cursor);
     }
 
 }
@@ -329,8 +518,5 @@ void BattleUI::displayWin() {
 }
 
 void BattleUI::endWindow() {
-    delwin(turnwin);
-    delwin(enemywin);
-    delwin(partywin);
-    delwin(actionwin);
+    screen.release();
 };

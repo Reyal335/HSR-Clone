@@ -1,11 +1,10 @@
 #pragma once
-#include <ncurses/curses.h>
+#include "Tui/Tui.hpp"
 
+// A full screen of the game. Screens draw with tui::Screen / tui::Canvas and
+// read keys with tui::readKey(); Menu starts and stops notcurses around them.
 class Window {
 protected:
-    WINDOW* create_window(int height, int width, int starty, int startx);
-    void destroy_win(WINDOW *local_win);
-
     virtual ~Window() = default;
     virtual void displayWin() = 0;
 };

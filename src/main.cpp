@@ -1,5 +1,4 @@
 #include <iostream> 
-#include <ncurses\curses.h>
 #include <windows.h>
 #include "characters/StelleDestruction/StelleDestruction.hpp"
 #include "enemies/VoidReaver/VoidReaver.hpp"

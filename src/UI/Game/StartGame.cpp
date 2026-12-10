@@ -1,9 +1,9 @@
 #include "StartGame.hpp"
-#include <ncurses/curses.h>
-#include <vector>
+#include <algorithm>
 #include <array>
 #include <string>
-#include <algorithm>
+#include <vector>
+#include "../Color/Theme.hpp"
 
 std::vector<std::string> characters = {
     "StelleDestruction",
@@ -19,87 +19,76 @@ std::vector<std::string> characters = {
     // "Yan Qing"
 };
 
-void selectCase(WINDOW* window, int ch, int& schoice, int& pchoice,
+void selectCase(uint32_t ch, int& schoice, int& pchoice,
     int& shighlight, std::string& mode, bool& running, bool& selected) {
     switch(ch) {
-        case KEY_DOWN:
+        case NCKEY_DOWN:
             shighlight = std::min(shighlight + 1, (int)characters.size() - 1);
             break;
-        case KEY_UP:
+        case NCKEY_UP:
             shighlight = std::max(0, shighlight -1);
             break;
-        case KEY_RIGHT:
+        case NCKEY_RIGHT:
             mode = "lineup";
             break;
-        case '\n':
-        case '\r':
-        case KEY_ENTER:
+        case NCKEY_ENTER:
             selected = true;
             schoice = shighlight;
             mode = "lineup";
-            
-            // game returned: clean up before redrawing menu
             break;
-        case 27 :
+        case NCKEY_ESC:
         case 'q':
         case 'Q':
             running = false;   // return to the menu
             break;
-
     }
 }
 
-void poolCase(WINDOW* window, int ch, int& lhighlight, std::string& mode, 
+void poolCase(uint32_t ch, int& lhighlight, std::string& mode,
     bool& running, std::array<std::string, 4>& lineup, std::string character) {
     switch (ch) {
-        case KEY_DOWN:
+        case NCKEY_DOWN:
             lhighlight = std::min(lhighlight + 1, (int)lineup.size() - 1);
             break;
-        case KEY_UP:
+        case NCKEY_UP:
             lhighlight = std::max(0, lhighlight -1);
             break;
-        case KEY_RIGHT:
+        case NCKEY_RIGHT:
             mode = "lineup";
             break;
-        case KEY_LEFT:
+        case NCKEY_LEFT:
             mode = "select";
             break;
-        case '\n':
-        case '\r':
-        case KEY_ENTER:
+        case NCKEY_ENTER:
             lineup[lhighlight] = character;
             mode = "select";
-            // game returned: clean up before redrawing menu
             break;
         case 'q':
         case 'Q':
             running = false;   // return to the menu
             break;
-        // case KEY_UP / KEY_DOWN / '\n': handle selection here later
-    }       
+    }
 }
 
+// Party select screen, centred:
+//
+//   ◆ ASSEMBLE YOUR PARTY
+//     Pick a character, then the slot to put them in.
+//
+//   ◆ CHARACTERS                 ◆ YOUR PARTY
+//    ▶ StelleDestruction          1  StelleDestruction
+//      March 7th                  2  — empty —
+//      ...                        ...
+//                                 Placing  March 7th
 void StartGame::displayWin() {
     // Selected Characters
     std::array<std::string, 4> lineup = {"", "", "", ""};
-
-
-    // Characters Pool Window
-    const int pHeight = 13, pWidth = 30, pYstart = 0, pXstart = 40;
-    WINDOW* poolwin = newwin(pHeight, pWidth, pYstart, pXstart);
-
-    // Character Select Window
-    const int sHeight = 19, sWidth = 40, sYstart = 0, sXstart = 0;
-    WINDOW* selectwin = newwin(sHeight, sWidth, sYstart, sXstart);
-
-    keypad(selectwin, TRUE);   // add this
-    keypad(poolwin, TRUE);   // read input from the pool window
 
     // Cursor mode - switches from select and lineup
     std::string mode = "select";
     // Action if is selecting currently
     bool selecting = true;
-    
+
     bool selected = false;
 
     // Highlight for select
@@ -110,86 +99,93 @@ void StartGame::displayWin() {
     // For actual selected
     int schoice = 0;
 
-    // For pool choice 
+    // For pool choice
     int pchoice = 0;
 
     std::string selectedCharacter;
 
-    
-    refresh();
-
-
+    tui::Screen screen;
 
     bool running = true;
 
     while (running) {
-        werase(poolwin);
-        werase(selectwin);
-        box(poolwin, 0, 0);
-        box(selectwin, 0, 0);
-
-        /*
-            For Testing pruposes
-        */
-        mvprintw(0, 90, "%s", mode.c_str());
-
-        mvwprintw(poolwin, 1, 1, "Character Pool");
-        mvwprintw(selectwin, 1, 1, "Your Party");
-        
-        // Load characters in select window
-        for (int i = 0; i < characters.size(); i++) {
-            if (i == shighlight && (mode == "select" || selecting)) { wattron(selectwin, A_REVERSE);
-                mvwprintw(selectwin, i + 3, 1, "%s", characters[i].c_str());
-                wattroff(selectwin, A_REVERSE);
-            } else mvwprintw(selectwin, i + 3, 1, "%s", characters[i].c_str());
-        }
-  
-        // Load characters in lineup/pool window
-        for (int i = 0; i < lineup.size(); i++) {
-            if (i == lhighlight && mode == "lineup") {
-                wattron(poolwin, A_REVERSE);
-                if (lineup[i] == "") {
-                    mvwprintw(poolwin, i + 3, 1, "[  ]");
-                } else mvwprintw(poolwin, i + 3, 1, "%s", lineup[i].c_str());     
-                wattroff(poolwin, A_REVERSE);           
-            } else {
-                if (lineup[i] == "") {
-                    mvwprintw(poolwin, i + 3, 1, "[  ]");
-                } else mvwprintw(poolwin, i + 3, 1, "%s", lineup[i].c_str());                    
-            }
-            
-        }
-
         selectedCharacter = characters[schoice];
-        
-        if (selected) {
-            mvwprintw(selectwin, sHeight - 3, 1, "Selected Character %s", selectedCharacter.c_str());
-            mvwprintw(selectwin, pHeight - 2, 1, "Selected Character %s", selectedCharacter.c_str());
+
+        tui::Canvas root = screen.begin();
+
+        constexpr int PANEL_W = 36, GAP = 2;
+        const int panelH = std::max((int)characters.size(), (int)lineup.size() + 2) + 3;
+        const int blockW = PANEL_W * 2 + GAP;
+        const int blockH = 3 + panelH;
+
+        if (tui::requireSize(root, blockH + 2, blockW + 2)) {
+            const int y0 = std::max(0, (root.h() - 1 - blockH) / 2);
+            const int x0 = std::max(0, (root.w() - blockW) / 2);
+            const bool inSelect = (mode == "select");
+
+            root.text(y0, x0, "◆ ", theme::GOLD);
+            root.text(y0, x0 + 2, "ASSEMBLE YOUR PARTY", theme::TEXT, NCSTYLE_BOLD);
+            root.text(y0 + 1, x0 + 2, "Pick a character, then the slot to put them in.",
+                      theme::MUTED);
+
+            // ---- Characters (the pool to pick from) ----
+            tui::Canvas pool = tui::panel(root.sub(y0 + 3, x0, panelH, PANEL_W), "CHARACTERS",
+                                          inSelect ? "picking" : "", theme::GOLD);
+            for (int i = 0; i < (int)characters.size(); i++) {
+                const int row = i + 1;
+                if (i == shighlight && (mode == "select" || selecting)) {
+                    // The pick stays marked while the cursor is over in the party list.
+                    const uint32_t rowBg = inSelect ? theme::SELECT : theme::CARD;
+                    pool.fillRow(row, rowBg);
+                    pool.text(row, 1, "▶", inSelect ? theme::GOLD : theme::FAINT, rowBg, NCSTYLE_NONE);
+                    pool.text(row, 3, characters[i], theme::TEXT, rowBg,
+                              inSelect ? NCSTYLE_BOLD : NCSTYLE_NONE);
+                } else {
+                    pool.text(row, 3, characters[i], theme::MUTED);
+                }
+            }
+
+            // ---- Your party (the four lineup slots) ----
+            tui::Canvas party = tui::panel(root.sub(y0 + 3, x0 + PANEL_W + GAP, panelH, PANEL_W),
+                                           "YOUR PARTY", inSelect ? "" : "placing", theme::GOLD);
+            for (int i = 0; i < (int)lineup.size(); i++) {
+                const int row = i + 1;
+                const bool cursorHere = (i == lhighlight && mode == "lineup");
+                const uint32_t rowBg = cursorHere ? theme::SELECT : party.bg();
+                if (cursorHere) party.fillRow(row, rowBg);
+
+                party.text(row, 1, std::to_string(i + 1), cursorHere ? theme::GOLD : theme::FAINT,
+                           rowBg, NCSTYLE_BOLD);
+                if (lineup[i] == "") {
+                    party.text(row, 4, "— empty —", theme::FAINT, rowBg, NCSTYLE_ITALIC);
+                } else {
+                    party.text(row, 4, lineup[i], theme::TEXT, rowBg,
+                               cursorHere ? NCSTYLE_BOLD : NCSTYLE_NONE);
+                }
+            }
+
+            if (selected) {
+                const int row = (int)lineup.size() + 2;
+                party.text(row, 1, "Placing", theme::FAINT);
+                party.text(row, 10, selectedCharacter, theme::GOLD, NCSTYLE_BOLD);
+            }
+
+            tui::Canvas hintRow = root.sub(root.h() - 1, 0, 1, root.w());
+            if (inSelect) {
+                tui::hints(hintRow, {{"↑↓", "choose"}, {"⏎", "pick"}, {"→", "party"}, {"q", "back"}},
+                           "mode: " + mode);
+            } else {
+                tui::hints(hintRow, {{"↑↓", "slot"}, {"⏎", "place"}, {"←", "characters"}, {"q", "back"}},
+                           "mode: " + mode);
+            }
         }
+        tui::render();
 
-
-        
-        // REfresh poolwin
-        mvwprintw(selectwin, sHeight - 2, 1, "Press q to go back");
-        wrefresh(poolwin);
-        wrefresh(selectwin);
-
-        // runs another loop after wgetch
+        uint32_t ch = tui::readKey();
         if (mode == "select") {
-            int ch = wgetch(selectwin);
-            selectCase(selectwin, ch, schoice, pchoice, shighlight, mode, running, selected);
+            selectCase(ch, schoice, pchoice, shighlight, mode, running, selected);
         } else {
-            int ch = wgetch(poolwin);
-            poolCase(poolwin, ch, lhighlight, mode, running, lineup, selectedCharacter);
+            poolCase(ch, lhighlight, mode, running, lineup, selectedCharacter);
         }
-
-        // Refresh select window, ensure all latest printables are out
-        wrefresh(selectwin);
-
-
     }
-
-    delwin(poolwin);
-    delwin(selectwin);
 }
-

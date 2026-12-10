@@ -1,4 +1,4 @@
-#pragma oncce
+#pragma once
 #include "../Window.hpp"
 
 class StartGame : public Window {

@@ -1,6 +1,5 @@
 #include "TestingEnvironment.hpp"
 #include "../BattleUI.hpp"
-#include <ncurses/curses.h>
 #include "../../../characters/StelleDestruction/StelleDestruction.hpp"
 #include "../../../characters/March7thPres/March7thPres.hpp"
 #include "../../../characters/DanHengHunt/DanHengHunt.hpp"
@@ -19,83 +18,8 @@
 #include "../../../helpers/random_id.hpp"
 
 
-// Battle screen layout:
-//
-//  +- TURN ORDER -+-- ENEMIES -----------------------------+
-//  |              |   slot 0..4: name / HP / TG / Weak / ^^^ |
-//  |              +-- PARTY -------------------------------+
-//  |              |   name / HP / EN / [n] ULT               |
-//  |              +-- ACTION ------------------------------+
-//  |              |   [Q] Basic [E] Skill ...        SP: * * |
-//  +--------------+----------------------------------------+
-//
-// The LOG panel isn't drawn yet; it will go in as one more window below PARTY.
+// The battle itself is drawn by BattleUI; this file only drives the turns.
 namespace {
-
-constexpr int TURN_W   = 22;
-constexpr int MAIN_W   = 84;
-constexpr int ENEMY_H  = 9;
-constexpr int PARTY_H  = 9;
-constexpr int ACTION_H = 3;
-constexpr int TOTAL_H  = ENEMY_H + PARTY_H + ACTION_H;
-
-constexpr int ENEMY_SLOT_W = 16;   // 5 enemy slots across the ENEMIES panel
-constexpr int PARTY_SLOT_W = 20;   // up to 4 party members across the PARTY panel
-constexpr int SLOT_X0      = 3;    // left padding inside the panels
-
-// ---- Placeholder stats ------------------------------------------------------
-// TODO: replace once Character/Enemy expose max HP, energy, toughness and
-// weaknesses. (Their getHealth() prints straight to std::cout, so it can't be
-// called while ncurses owns the screen.)
-constexpr int DEMO_ENERGY[4]  = {6, 10, 3, 0};
-constexpr int DEMO_ENERGY_MAX = 10;
-constexpr int DEMO_SP         = 3;
-constexpr int MAX_SP          = 5;
-
-// Draws "HP [####----]" at (y, x).
-void drawBar(WINDOW* win, int y, int x, const char* label, int cur, int max, int width) {
-    int filled = (max > 0) ? (cur * width) / max : 0;
-    mvwprintw(win, y, x, "%s [", label);
-    for (int i = 0; i < width; i++) {
-        waddch(win, i < filled ? '#' : '-');
-    }
-    waddch(win, ']');
-}
-
-// Screen columns a UTF-8 string takes up (continuation bytes don't count).
-int columns(const std::string& text) {
-    int count = 0;
-    for (unsigned char c : text) {
-        if ((c & 0xC0) != 0x80) count++;
-    }
-    return count;
-}
-
-// Prints text starting at (y, x), breaking lines between words so it stays
-// inside the window border.
-void drawWrapped(WINDOW* win, int y, int x, const std::string& text) {
-    const int width   = getmaxx(win) - x - 2;   // keep a gap before the right border
-    const int lastRow = getmaxy(win) - 2;       // last row above the bottom border
-
-    std::istringstream words(text);
-    std::string word, line;
-    while (y <= lastRow && words >> word) {
-        if (!line.empty() && columns(line) + 1 + columns(word) > width) {
-            mvwprintw(win, y++, x, "%s", line.c_str());
-            line.clear();
-        }
-        if (!line.empty()) line += ' ';
-        line += word;
-    }
-    if (y <= lastRow) mvwprintw(win, y, x, "%s", line.c_str());
-}
-
-// Clears a window, draws its border and puts the title in the top edge.
-void drawPanel(WINDOW* win, const char* title) {
-    werase(win);
-    box(win, 0, 0);
-    mvwprintw(win, 0, 2, " %s ", title);
-}
 
 enum class Mode {
     NORMAL,
@@ -202,7 +126,8 @@ void TestingEnvironment::displayWin() {
             actionBar.getQueue().push_front(recent);            
             actionBar.updateAV(next->getActionLeft());
             actionBar.sortCombatants();
-
+            turn = (dynamic_cast<Character*>(next) != nullptr) ? CombatantTurn::ALLY
+                : CombatantTurn::ENEMY;
             combatant = next;
 
             running = true;
