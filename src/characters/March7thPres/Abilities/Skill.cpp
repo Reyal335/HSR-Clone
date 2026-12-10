@@ -12,15 +12,18 @@ class Skill;
 enum class Element;
 class BattleContext;
 enum class Scope;
+enum class Target;
 
 class ThePowerOfCuteness : public Skill {
 public:
     ThePowerOfCuteness() : Skill(
-        "Frigid Cold Arrow", 
+        "The Power Of Cuteness", 
         Element::Ice, 
         Scope::Single,
         "Provides a single ally with a Shield that can absorb DMG equal to 38%—60.8% of March 7th's DEF plus 190—845.5 for 3 turn(s). If the ally's current HP percentage is 30% or higher, greatly increases the chance of enemies attacking that ally.",
-        1
+        1,
+        Target::ALLY,
+        -1
     ) {}
     void useSkill(BattleContext& battleContext) override {
 

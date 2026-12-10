@@ -18,7 +18,9 @@ public:
         "Frigid Cold Arrow", 
         Element::Ice, 
         Scope::Single,
-        "Deals Ice DMG equal to 50%—110% of March 7th's ATK to a single enemy."
+        "Deals Ice DMG equal to 50%—110% of March 7th's ATK to a single enemy.",
+        Target::ENEMY,
+        1
     ) {}
     void useBasic(BattleContext& battleContext) override {
         int casterAtk = battleContext.caster->getAtk();

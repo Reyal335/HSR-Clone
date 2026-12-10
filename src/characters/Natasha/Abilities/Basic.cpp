@@ -6,13 +6,17 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
+enum class Target;
+
 class BehindTheKindness : public Basic {
 public:
     BehindTheKindness() : Basic(
         "Behind the Kindness",
         Element::Physical,
         Scope::Single,
-        "Deals Physical DMG equal to 50%—110% of Natasha's ATK to a single enemy."
+        "Deals Physical DMG equal to 50%—110% of Natasha's ATK to a single enemy.",
+        Target::ENEMY,
+        1
     ) {}
 
     void useBasic(BattleContext& battleContext) override {

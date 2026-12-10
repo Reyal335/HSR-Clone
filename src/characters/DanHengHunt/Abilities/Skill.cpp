@@ -5,6 +5,8 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
+enum class Target;
+
 class CloudlancerArtTorrent : public Skill {
 public:
     CloudlancerArtTorrent() : Skill(
@@ -12,7 +14,9 @@ public:
         Element::Wind,
         Scope::Single,
         "Deals Wind DMG equal to 130%—286% of Dan Heng's ATK to a single enemy. When DMG dealt by Skill triggers CRIT Hit, there is a 100% base chance to reduce the target's SPD by 12% for 2 turn(s).",
-        1
+        1,
+        Target::ENEMY,
+        -1
     ) {}
 
     void useSkill(BattleContext& battleContext) override {

@@ -6,13 +6,17 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
+enum class Target;
+
 class CloudlancerArtNorthWind : public Basic {
 public:
     CloudlancerArtNorthWind() : Basic(
         "Cloudlancer Art: North Wind",
         Element::Wind,
         Scope::Single,
-        "Deals Wind DMG equal to 50%—110% of Dan Heng's ATK to a single enemy."
+        "Deals Wind DMG equal to 50%—110% of Dan Heng's ATK to a single enemy.",
+        Target::ENEMY,
+        1
     ) {}
 
     void useBasic(BattleContext& battleContext) override {

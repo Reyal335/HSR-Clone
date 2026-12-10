@@ -68,6 +68,8 @@ void TestingEnvironment::displayWin() {
 
     BattleUI battleUI{session};
 
+    int sp = session.getSkillPoints();
+
     bool running = true;
     Mode modeNow = Mode::NORMAL;
 
@@ -107,7 +109,7 @@ void TestingEnvironment::displayWin() {
     while (running) {
         /// Loop per character turn
         battleUI.battleWin(combatant, abilityHighlight, cursor, 
-            endTurn, currentAbility, targets, abilityInvoked, turn);
+            endTurn, currentAbility, targets, abilityInvoked, turn, session);
             
         // Continues or ends the game loop
         // Some check if there are still enemies left

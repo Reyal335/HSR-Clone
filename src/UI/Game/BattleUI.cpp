@@ -210,7 +210,7 @@ enum class CombatantTurn;
 
 
 void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn,
-    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn) {
+    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn, Session& session) {
 
     auto& currentWave = session.getWaveNow()->getLineup();
     auto character = dynamic_cast<Character*>(combatant);
@@ -352,12 +352,12 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
                 }
 
                 // "SKILL POINTS  ◆ ◆ ◆ ◇ ◇  3/5", right-aligned
-                std::string count = std::to_string(DEMO_SP) + "/" + std::to_string(MAX_SP);   // TODO: real skill points
+                std::string count = std::to_string(session.getSkillPoints()) + "/" + std::to_string(MAX_SP);   // TODO: real skill points
                 int xe = bar.w() - 2 - tui::width(count);
                 bar.text(1, xe, count, theme::TEXT, NCSTYLE_BOLD);
                 xe -= 2 + (MAX_SP * 2 - 1);
                 for (int i = 0; i < MAX_SP; i++) {
-                    bar.text(1, xe + i * 2, i < DEMO_SP ? "◆" : "◇", i < DEMO_SP ? theme::GOLD : theme::FAINT);
+                    bar.text(1, xe + i * 2, i < session.getSkillPoints() ? "◆" : "◇", i < DEMO_SP ? theme::GOLD : theme::FAINT);
                 }
                 bar.textRight(1, xe - 2, "SKILL POINTS", theme::FAINT);
             } else {
@@ -497,9 +497,13 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
                     switch (abilityHighlight) {
                         case 0:
                             character->performBasic(battleContext);
+                            ability = character->getBasicInfo();
+                            session.modifySkillPoints(ability->getSpPrice());
                             break;
                         case 1:
                             character->performSkill(battleContext);
+                            ability = character->getSkillInfo();
+                            session.modifySkillPoints(ability->getSpPrice());                            
                             break;
                     }
                 }

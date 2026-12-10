@@ -8,15 +8,19 @@
 
 enum class Element;
 enum class Scope;
+enum class Target;
 
 class HuntingBlade : public Skill {
 public:
         HuntingBlade() : Skill(
-            "Vortex Leap", 
+            "Hunting Blade", 
             Element::Imaginary, 
-            Scope::Blast, 
+            Scope::Single, 
             "Deals minor Imaginary DMG (250% ATK) to a single target.",
-            0) {}
+            0,
+            Target::ALLY,
+            0
+        ) {}
 
         void useSkill(BattleContext& battleContext) override {
             int casterAtk = battleContext.enemyCaster->getAtk();

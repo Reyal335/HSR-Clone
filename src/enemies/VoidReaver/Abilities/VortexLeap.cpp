@@ -8,6 +8,7 @@
 
 enum class Element;
 enum class Scope;
+enum class Target;
 
 class VortexLeap : public Skill {
 public:
@@ -16,7 +17,10 @@ public:
             Element::Imaginary, 
             Scope::Blast, 
             "Deals minor Imaginary DMG (150% ATK) to a single target and units adjacent to the target.",
-            0) {}
+            0,
+            Target::ALLY,  
+            0
+        ) {}
 
         void useSkill(BattleContext& battleContext) override {
             int casterAtk = battleContext.enemyCaster->getAtk();

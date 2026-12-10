@@ -8,6 +8,7 @@
 class BattleContext;
 enum class Scope;
 enum class Element;
+enum class Target;
 
 class StelleFarewellHit : public Basic {
 public:
@@ -15,7 +16,9 @@ public:
             "Farewell Hit", 
             Element::Physical, 
             Scope::Single,
-            "Deals Physical DMG equal to 62.5%—137.5% of the Trailblazer's ATK to a single enemy and enemies adjacent to it."
+            "Deals Physical DMG equal to 62.5%—137.5% of the Trailblazer's ATK to a single enemy and enemies adjacent to it.",
+            Target::ENEMY,
+            1
         ) {
         }
 

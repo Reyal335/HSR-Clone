@@ -52,21 +52,29 @@ void Session::startSession(int nwaves, int nenemies) {
     actionBar.sortCombatants();
 }
 
-    std::array<std::unique_ptr<Character>, 4>& Session::getCharacters() {
-        return characters.getLineup();
-    };
-    std::vector<std::unique_ptr<EnemyLineup>>& Session::getWaves() {
-        return waves;
-    };
+void Session::modifySkillPoints(int points_) {
+    skillPoints += points_;
+}
 
-    EnemyLineup* Session::getWaveNow() {
-        return waves[waveNow].get();
-    }
+std::array<std::unique_ptr<Character>, 4>& Session::getCharacters() {
+    return characters.getLineup();
+};
+std::vector<std::unique_ptr<EnemyLineup>>& Session::getWaves() {
+    return waves;
+};
 
-    void Session::setNextWave() {
-        waveNow++;
-    }
+EnemyLineup* Session::getWaveNow() {
+    return waves[waveNow].get();
+}
 
-    ActionBar& Session::getEntityActionBar() {
-        return actionBar;
-    };
+void Session::setNextWave() {
+    waveNow++;
+}
+
+ActionBar& Session::getEntityActionBar() {
+    return actionBar;
+};
+
+int& Session::getSkillPoints() {
+    return skillPoints;
+}
