@@ -4,13 +4,11 @@
 # PROJECT_SOURCES at CMakeLists.txt:5 (file)
 file(GLOB_RECURSE NEW_GLOB LIST_DIRECTORIES false "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/*.cpp")
 set(OLD_GLOB
-  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Color/ColorText.cpp"
-  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Color/StartColors.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Game/BattleUI.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Game/StartGame.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Game/test/TestingEnvironment.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Menu/Menu.cpp"
-  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Window.cpp"
+  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Tui/Tui.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/characters/DanHengHunt/Abilities/Basic.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/characters/DanHengHunt/Abilities/Skill.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/characters/DanHengHunt/DanHengHunt.cpp"

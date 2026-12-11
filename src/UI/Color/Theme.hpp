@@ -22,6 +22,7 @@ constexpr uint32_t FAINT  = 0x5A6579;
 constexpr uint32_t GOLD    = 0xE6BE68;   // titles, active turn, ready states
 constexpr uint32_t ON_GOLD = 0x141A24;   // text drawn on a gold chip
 constexpr uint32_t CYAN    = 0x63C7E8;   // targeting
+constexpr uint32_t ORANGE  = 0xF5A623;   // target cursor brackets
 constexpr uint32_t RED     = 0xE0605A;   // enemy HP
 constexpr uint32_t GREEN   = 0x62C27D;
 constexpr uint32_t YELLOW  = 0xE5C45A;

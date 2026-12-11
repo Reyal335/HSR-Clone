@@ -33,10 +33,13 @@ public:
     void displayActionBar();
     void modifySkillPoints(int points = 1);
 
-
+    // Access for characters in session
     std::array<std::unique_ptr<Character>, 4>& getCharacters();
-    std::vector<std::unique_ptr<EnemyLineup>>& getWaves();
+
+    // Access for enemies in session
     EnemyLineup* getWaveNow();
+    std::vector<std::unique_ptr<EnemyLineup>>& getWaves();
+
     void setNextWave();
     ActionBar& getEntityActionBar();
     int& getSkillPoints();

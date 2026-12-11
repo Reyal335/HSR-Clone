@@ -34,6 +34,7 @@ enum class Panel {
 } // namespace
 
 enum class CombatantTurn;
+enum class Target;
 
 void TestingEnvironment::displayWin() {
     std::unique_ptr<StelleDestruction> stelle = std::make_unique<StelleDestruction>(generate_short_id());
@@ -78,6 +79,7 @@ void TestingEnvironment::displayWin() {
     int cursor = 2;
     std::unordered_set<int> targets;
     targets.insert(1);
+    std::unordered_set<int> allies;
     bool abilityInvoked = false;
 
     // loop each character turn, different from keybaord loops
@@ -89,6 +91,7 @@ void TestingEnvironment::displayWin() {
 
     auto combatant = actionBar.getQueue()[0];
     auto character = dynamic_cast<Character*>(combatant);
+    auto enemy = dynamic_cast<Enemy*>(combatant);
 
     CombatantTurn turn;
     turn = (dynamic_cast<Character*>(combatant) != nullptr) ? CombatantTurn::ALLY
@@ -99,17 +102,25 @@ void TestingEnvironment::displayWin() {
 
     // Default to Basic when game start
     int abilityHighlight = 0; 
-    Basic* currentAbility;
+    Ability* currentAbility;
+    Target target;
+
     if (turn == CombatantTurn::ALLY) {
         currentAbility = character->getBasicInfo();
+    } else {
+        // TODO: Enemy CPU would pick which ability get cast
+        currentAbility = character->getBasicInfo();
     }
+
+    target = currentAbility->getTarget() == Target::ALLY ? Target::ALLY : Target::ENEMY;
+
 
 
     // Whole Game Process
     while (running) {
         /// Loop per character turn
-        battleUI.battleWin(combatant, abilityHighlight, cursor, 
-            endTurn, currentAbility, targets, abilityInvoked, turn, session);
+        battleUI.battleWin(combatant, abilityHighlight, cursor, endTurn, currentAbility, targets, 
+            allies, target, abilityInvoked, turn, session);
             
         // Continues or ends the game loop
         // Some check if there are still enemies left
@@ -127,8 +138,20 @@ void TestingEnvironment::displayWin() {
             actionBar.getQueue().push_front(recent);            
             actionBar.updateAV(next->getActionLeft());
             actionBar.sortCombatants();
-            turn = (dynamic_cast<Character*>(next) != nullptr) ? CombatantTurn::ALLY
-                : CombatantTurn::ENEMY;
+
+            if (dynamic_cast<Character*>(next) != nullptr) {
+                turn = CombatantTurn::ALLY;
+                switch (abilityHighlight) {
+                    case (0):
+                        currentAbility = dynamic_cast<Character*>(next)->getBasicInfo();
+                        break;
+                    case (1):
+                        currentAbility = dynamic_cast<Character*>(next)->getSkillInfo();
+                        break;
+                }
+            } else {
+                turn = CombatantTurn::ENEMY;
+            }
             combatant = next;
 
             running = true;

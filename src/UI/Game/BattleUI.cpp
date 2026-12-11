@@ -30,7 +30,7 @@ namespace {
 // ---- Layout -----------------------------------------------------------------
 constexpr int LEFT_W   = 26;   // turn order column
 constexpr int RIGHT_W  = 32;   // target / ability column
-constexpr int ENEMY_H  = 10;
+constexpr int ENEMY_H  = 11;   // header, cursor row, card, cursor row, summary
 constexpr int PARTY_H  = 13;
 constexpr int ACTION_H = 3;
 constexpr int MIN_LOG_H = 5;
@@ -109,7 +109,6 @@ void enemyCard(tui::Canvas card, Enemy* enemy, const std::string& label, CardSta
     card.text(0, 1, label, alive ? theme::TEXT : theme::FAINT, NCSTYLE_BOLD);
 
     uint32_t border = theme::LINE;
-    if (state == CardState::Target) border = theme::CYAN;
     if (state == CardState::Acting) border = theme::GOLD;
     portrait(card, 1, 1, 3, 7, enemy->getName(), border, alive ? theme::MUTED : theme::FAINT);
 
@@ -123,10 +122,32 @@ void enemyCard(tui::Canvas card, Enemy* enemy, const std::string& label, CardSta
 
     if (!alive)                          card.text(6, 1, "× DEFEATED", theme::FAINT);
     else if (state == CardState::Acting) card.text(6, 1, "● ACTING", theme::GOLD, NCSTYLE_BOLD);
-    else if (state != CardState::Idle)   card.text(6, 1, "▲ TARGET", theme::CYAN, NCSTYLE_BOLD);
+    else if (state == CardState::Splash) card.text(6, 1, "▲ TARGET", theme::CYAN, NCSTYLE_BOLD);
 }
 
-void partyCard(tui::Canvas card, Character* character, int slot, bool isActive) {
+// The target cursor: four corner brackets on the ring of cells just outside the
+// rectangle (y, x, h, w), so they frame a card without covering anything on it.
+//
+//   ┏━━          ━━┓
+//   ┃  [ card ]    ┃
+//   ┃              ┃
+//   ┗━━          ━━┛
+void targetCursor(tui::Canvas& c, int y, int x, int h, int w, uint32_t color, uint32_t bg) {
+    const int top = y - 1, bottom = y + h, left = x - 1, right = x + w;
+    auto put = [&](int row, int col, const char* glyphs) {
+        c.text(row, col, glyphs, color, bg, NCSTYLE_BOLD);
+    };
+    put(top,        left,      "┏━━");
+    put(top,        right - 2, "━━┓");
+    put(top + 1,    left,      "┃");
+    put(top + 1,    right,     "┃");
+    put(bottom - 1, left,      "┃");
+    put(bottom - 1, right,     "┃");
+    put(bottom,     left,      "┗━━");
+    put(bottom,     right - 2, "━━┛");
+}
+
+void partyCard(tui::Canvas card, Character* character, int slot, bool isActive, CardState state) {
     if (isActive) card.fill(theme::SELECT);
     const uint32_t elem = theme::element(character->getElement());
 
@@ -209,13 +230,17 @@ void enemyDetail(tui::Canvas& c, Enemy* enemy, const std::string& label, int slo
 enum class CombatantTurn;
 
 
-void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn,
-    Ability* ability, std::unordered_set<int>& targets, bool& abilityInvoked, CombatantTurn& turn, Session& session) {
+void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn, Ability* ability, std::unordered_set<int>& targets, 
+    std::unordered_set<int>& allies, Target& targetGroup, bool& abilityInvoked, CombatantTurn& turn, Session& session) {
 
+    targetGroup = ability->getTarget();
     auto& currentWave = session.getWaveNow()->getLineup();
     auto character = dynamic_cast<Character*>(combatant);
     auto enemy = dynamic_cast<Enemy*>(combatant);
     auto& characters = session.getCharacters();
+
+    // Ally cursor constraint
+    if (targetGroup == Target::ALLY && cursor == 4) cursor = 3;
 
     // Action Bar
     auto& entityActionBar = session.getEntityActionBar();
@@ -240,14 +265,29 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
 
         // ---- Targets: which enemy slots the current ability would hit ----
         targets.clear();
-        for (int i = 0; i < (int)currentWave.size(); i++) {
-            if (!currentWave[i]) continue;   // empty slot
-            if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
-                targets.insert(i);
-            } else if (ability->getScope() == Scope::Blast && (cursor - 1 <= i && cursor + 1 >= i)) {
-                targets.insert(i);
+        allies.clear();
+
+        // Insert targets
+        if (targetGroup == Target::ENEMY) {
+            for (int i = 0; i < (int)currentWave.size(); i++) {
+                if (!currentWave[i]) continue;   // empty slot
+                if (cursor == i && (ability->getScope() == Scope::Single || ability->getScope() == Scope::Bounce)) {
+                    targets.insert(i);
+                } else if (ability->getScope() == Scope::Blast && (cursor - 1 <= i && cursor + 1 >= i)) {
+                    targets.insert(i);
+                }
+            }            
+        } else {
+            for (int i = 0; i < (int)characters.size(); i++) {
+                if (!characters[i]) continue;
+                if (cursor == i) {
+                    allies.insert(i);
+                }
             }
         }
+
+        // Insert allies
+
 
         tui::Canvas root = screen.begin();
         if (!tui::requireSize(root, MIN_H, MIN_W)) {
@@ -303,8 +343,10 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
             }
             std::string wave = "WAVE " + std::to_string(waveIndex + 1) + "/" + std::to_string(waves.size());
 
-            tui::Canvas inner = tui::panel(root.sub(1, xCenter, ENEMY_H, centerW), "ENEMIES", wave);
+            tui::Canvas area  = root.sub(1, xCenter, ENEMY_H, centerW);
+            tui::Canvas inner = tui::panel(area, "ENEMIES", wave);
             const int slotW = inner.w() / ENEMY_SLOTS;
+            int cursorSlot = -1;
             for (int i = 0; i < (int)currentWave.size(); i++) {
                 if (!currentWave[i]) continue;   // empty slot, draw nothing
 
@@ -313,10 +355,11 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
                 if (!allyTurn && waveEnemy == enemy)  state = CardState::Acting;
                 else if (allyTurn && targets.count(i)) state = (i == cursor) ? CardState::Target
                                                                               : CardState::Splash;
+                if (state == CardState::Target) cursorSlot = i;
                 enemyCard(inner.sub(1, i * slotW, CARD_H, slotW - 1), waveEnemy, labelOf(waveEnemy), state);
             }
 
-            const int footer = 1 + CARD_H;
+            const int footer = 2 + CARD_H;   // below the target cursor's bottom row
             if (allyTurn) {
                 std::string summary = upper(ability->printScope()) + " · " +
                                       std::to_string(targets.size()) +
@@ -325,17 +368,36 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
             } else {
                 inner.textCenter(footer, upper(labelOf(combatant)) + " IS ACTING", theme::GOLD, NCSTYLE_BOLD);
             }
+
+            // Drawn last, on the panel itself (inner starts 1 row / 2 cols in),
+            // so the brackets can use the padding beside slot A.
+            if (cursorSlot >= 0) {
+                targetCursor(area, 1 + 1, 2 + cursorSlot * slotW, CARD_H, slotW - 1,
+                             theme::ORANGE, theme::PANEL);
+            }
         }
 
         // ---- PARTY ----
         {
             tui::Canvas inner = tui::panel(root.sub(yParty, xCenter, PARTY_H, centerW), "PARTY");
             const int slotW = inner.w() / PARTY_SLOTS;
+            int cursorSlot = -1;
             for (int i = 0; i < (int)characters.size() && i < PARTY_SLOTS; i++) {
                 if (!characters[i]) continue;
+                CardState state = CardState::Idle;
+                if (allyTurn && allies.count(i)) {
+                    state = CardState::Target;
+                    cursorSlot = i;
+                }
                 partyCard(inner.sub(1, i * slotW, CARD_H, slotW - 1), characters[i].get(), i,
-                          active == characters[i].get());
+                          active == characters[i].get(), state);
             }
+
+            if (cursorSlot >= 0) {
+                targetCursor(inner, 1, 2 + cursorSlot * slotW, CARD_H, slotW - 1,
+                             theme::ORANGE, theme::PANEL);
+            }
+            
         }
 
         // ---- ACTION BAR ----
@@ -471,7 +533,8 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
         // implement dedicated function characterChoice()
         switch(ch) {
             case NCKEY_RIGHT:
-                cursor = std::min(cursor + 1, (int)currentWave.size() - 1);
+                cursor = std::min(cursor + 1, (targetGroup == Target::ENEMY ? (int)currentWave.size() - 1 : (int)characters.size() - 1));
+                if (targetGroup == Target::ALLY && cursor == 4) cursor = 3;
                 break;
             case NCKEY_LEFT:
                 cursor = std::max(0, cursor - 1);
@@ -479,11 +542,13 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
             case 'Q':
             case 'q':
                 ability = character->getBasicInfo();
+                targetGroup = ability->getTarget();
                 abilityHighlight = 0;
                 break;
             case 'E':
             case 'e':
                 ability = character->getSkillInfo();
+                targetGroup = ability->getTarget();
                 abilityHighlight = 1;
                 break;
             // The enter key pressed

@@ -1,18 +1,6 @@
 [
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
-  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\UI\\Color\\ColorText.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\UI\\Color\\ColorText.cpp",
-  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Color/ColorText.cpp",
-  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/UI/Color/ColorText.cpp.obj"
-},
-{
-  "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
-  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\UI\\Color\\StartColors.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\UI\\Color\\StartColors.cpp",
-  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Color/StartColors.cpp",
-  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/UI/Color/StartColors.cpp.obj"
-},
-{
-  "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
   "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\UI\\Game\\BattleUI.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\UI\\Game\\BattleUI.cpp",
   "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Game/BattleUI.cpp",
   "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/UI/Game/BattleUI.cpp.obj"
@@ -37,9 +25,9 @@
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
-  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\UI\\Window.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\UI\\Window.cpp",
-  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Window.cpp",
-  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/UI/Window.cpp.obj"
+  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\UI\\Tui\\Tui.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\UI\\Tui\\Tui.cpp",
+  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/UI/Tui/Tui.cpp",
+  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/UI/Tui/Tui.cpp.obj"
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
