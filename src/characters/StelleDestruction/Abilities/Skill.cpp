@@ -20,11 +20,13 @@ public:
         -1
     ) {}
 
-    void useSkill(BattleContext& battleContext) {
+    void useSkill(BattleContext& battleContext) override {
         for (auto& target : battleContext.Targets) {
             int atk = battleContext.caster->getAtk();
-
-            battleContext.allEnemies[target]->takeDamage(atk * .50); // should change in the future depending on character level
+            double critChance = battleContext.caster->getCrit();
+            double critDmg = battleContext.caster->getCritDmg();
+            
+            battleContext.allEnemies[target]->takeDamage(critEngine(atk * .50, critChance, critDmg)); // should change in the future depending on character level
         }
     }
 };

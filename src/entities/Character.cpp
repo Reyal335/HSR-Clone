@@ -1,4 +1,5 @@
 #include "Character.hpp"
+#include <random>
 
 #include <iostream>
 

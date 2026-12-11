@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <functional>
 #include "CharacterEnums.hpp"
 #include "Ability.hpp"
 #include "../helpers/magic_enum.hpp"

@@ -24,13 +24,15 @@ public:
 
         void useBasic(BattleContext& battleContext) override {
             int casterAtk = battleContext.caster->getAtk();
+            double critChance = battleContext.caster->getCrit();
+            double critDmg = battleContext.caster->getCritDmg();
 
             std::cout << "> Stelle uses Farewell Hit! Hit her bat against " << std::endl;
             for (int index : battleContext.Targets) {
                 auto& target = battleContext.allEnemies[index];
                 if (!target) continue;
                 std::cout << "> Dealt " << casterAtk << " damage to " << target->getName() << "!";
-                target->takeDamage(casterAtk * .62);
+                target->takeDamage(critEngine(casterAtk * .62, critChance, critDmg));
             }
         }
 };

@@ -67,4 +67,6 @@ public:
     void setExtraBounce(int bounce) {
         extraBounce = bounce;
     }
+
+    int critEngine(double damage, double critChance, double critDmg);
 };

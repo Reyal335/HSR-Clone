@@ -33,7 +33,7 @@ protected:
 public:
     Character(std::string id, std::string name, Path path_, Element element_,
               int baseHealth, int baseAtk, int baseDef, int baseSpd,
-              int baseCrit, int baseUltCharge)
+              double baseCrit, int baseUltCharge)
         : Combatant(std::move(id), std::move(name), baseHealth, baseAtk, baseDef,
                     baseSpd, baseCrit, baseUltCharge),
           path(path_), element(element_) {}

@@ -7,6 +7,7 @@
 #include <vector>
 #include <deque>
 #include <memory>
+#include <algorithm>
 #include "../helpers/random_id.hpp"
 
 class EnemyLineup;
@@ -53,7 +54,7 @@ void Session::startSession(int nwaves, int nenemies) {
 }
 
 void Session::modifySkillPoints(int points_) {
-    skillPoints += points_;
+    skillPoints = std::clamp((skillPoints + points_), 0, 5);
 }
 
 std::array<std::unique_ptr<Character>, 4>& Session::getCharacters() {

@@ -2,10 +2,11 @@
 
 #include <algorithm>
 #include <utility>
+#include <random>
 
 Combatant::Combatant(std::string id, std::string name,
                      int baseHealth_, int baseAtk_, int baseDef_, int baseSpd_,
-                     int baseCrit_, int baseUltCharge_)
+                     double baseCrit_, int baseUltCharge_)
     : Entity(std::move(id), std::move(name)),
       baseHealth(baseHealth_), baseAtk(baseAtk_), baseDef(baseDef_),
       baseSpd(baseSpd_), baseCrit(baseCrit_), baseUltCharge(baseUltCharge_) {
@@ -43,6 +44,7 @@ void Combatant::resetCombatStats() {
     def = baseDef;
     spd = baseSpd;
     crit = baseCrit;
+    critDmg = baseCritDmg;
     ultCharge = baseUltCharge;
     shield = 0;
     alive = health > 0;
@@ -51,8 +53,16 @@ void Combatant::resetCombatStats() {
 void Combatant::takeDamage(int damage) {
     if (damage <= 0 || !alive) return;
 
-    health = std::max(0, health - damage);
-    alive = health > 0;
+    // Shield Gate
+    if (shield != 0) {
+        shield = std::max(0, health - damage);
+    }
+
+    if (shield == 0) {
+        health = std::max(0, health - damage);
+        alive = health > 0;        
+    }
+
 }
 
 void Combatant::heal(int amount) {
@@ -62,12 +72,17 @@ void Combatant::heal(int amount) {
     alive = health > 0;
 }
 
+
+
+
+
 int Combatant::getHealth() const { return health; }
 int Combatant::getMaxHealth() const { return maxHealth; }
 int Combatant::getAtk() const { return atk; }
 int Combatant::getDef() const { return def; }
 double Combatant::getSpd() const { return spd; }
-int Combatant::getCrit() const { return crit; }
+double Combatant::getCrit() const { return crit; }
+double Combatant::getCritDmg() const { return critDmg; }
 int Combatant::getShield() const { return shield; }
 int Combatant::getUltCharge() const { return ultCharge; }
 bool Combatant::isAlive() const { return alive; }

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 
 #include "Entity.hpp"
 
@@ -10,7 +11,8 @@ protected:
     int baseAtk;
     int baseDef;
     int baseSpd;
-    int baseCrit;
+    double baseCrit;
+    double baseCritDmg = 0.5;
     int baseUltCharge;
 
     // Mutable values for the current battle.
@@ -19,7 +21,8 @@ protected:
     int atk;
     int def;
     double spd;
-    int crit;
+    double crit;
+    double critDmg;
     int shield;
     int ultCharge;
     bool alive;
@@ -31,7 +34,7 @@ protected:
 
     Combatant(std::string id, std::string name,
               int baseHealth, int baseAtk, int baseDef, int baseSpd,
-              int baseCrit, int baseUltCharge);
+              double baseCrit, int baseUltCharge);
 
 public:
     void resetCombatStats();
@@ -47,7 +50,8 @@ public:
     int getAtk() const;
     int getDef() const;
     double getSpd() const;
-    int getCrit() const;
+    double getCrit() const;
+    double getCritDmg() const;
     int getShield() const;
     int getUltCharge() const;
     bool isAlive() const;

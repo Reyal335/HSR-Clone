@@ -21,10 +21,12 @@ public:
 
     void useBasic(BattleContext& battleContext) override {
         int casterAtk = battleContext.caster->getAtk();
+        double critChance = battleContext.caster->getCrit();
+        double critDmg = battleContext.caster->getCritDmg();
         for (int index : battleContext.Targets) {
             auto& target = battleContext.allEnemies[index];
             if (!target) continue;
-            target->takeDamage(casterAtk);
+            target->takeDamage(critEngine(casterAtk, critChance, critDmg));
             std::cout << "Natasha used Behind the Kindness, dealing physical damage to " << target->getName();
         }
     }

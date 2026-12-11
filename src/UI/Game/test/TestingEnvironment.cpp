@@ -116,7 +116,6 @@ void TestingEnvironment::displayWin() {
         if (!gameDone) {
             // Loop the deque
             abilityInvoked = false;
-            abilityHighlight = 0;
             endTurn = false;          
             
             // get the next character first

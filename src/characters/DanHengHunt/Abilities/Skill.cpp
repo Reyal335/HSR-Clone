@@ -20,7 +20,14 @@ public:
     ) {}
 
     void useSkill(BattleContext& battleContext) override {
-        // TODO: deal Skill damage to battleContext.currentTarget
+        const int casterAtk = battleContext.caster->getAtk();
+        const double critChance = battleContext.caster->getCrit();
+        const double critDmg = battleContext.caster->getCritDmg();
+        for (int index : battleContext.Targets) {
+            auto& target = battleContext.allEnemies[index];
+            if (!target) continue;
+            target->takeDamage(critEngine(casterAtk * 1.3, critChance, critDmg));
+        }
         // TODO: on CRIT, apply the SPD reduction (needs a StatusEffect)
     }
 };

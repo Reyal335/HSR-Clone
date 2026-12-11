@@ -31,7 +31,7 @@ namespace {
 constexpr int LEFT_W   = 26;   // turn order column
 constexpr int RIGHT_W  = 32;   // target / ability column
 constexpr int ENEMY_H  = 10;
-constexpr int PARTY_H  = 10;
+constexpr int PARTY_H  = 13;
 constexpr int ACTION_H = 3;
 constexpr int MIN_LOG_H = 5;
 constexpr int ENEMY_SLOTS = 5;
