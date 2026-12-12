@@ -6,6 +6,7 @@
 #include "../../../entities/Character.hpp"
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
+#include "../../../gameplay/GameStructs.hpp"
 
 
 class Skill;
@@ -30,6 +31,10 @@ public:
         // TODO: shield the ally (needs a StatusEffect)
         if (!battleContext.primaryAllyTarget) return;
         std::cout << "March 7th used The Power of Cuteness on " << battleContext.primaryAllyTarget->getName();
+
+        auto& ally = battleContext.primaryAllyTarget;
+        shieldBuff shield { (int)(ally->getDef() * 0.38), 3 };
+        ally->addShield(shield);
     };
 };
 

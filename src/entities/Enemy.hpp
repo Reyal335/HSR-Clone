@@ -18,6 +18,8 @@ class BattleContext;
 class Enemy : public Combatant {
 protected:
     Element element;
+    int breakBar;
+    bool isBroken;
 
     // Enemy abilities
     std::unique_ptr<Passive> passive = nullptr;
@@ -36,4 +38,5 @@ public:
           element(element_) {}
 
     void enemyTakeTurn();
+    void reduceEnemyBreakBar(int breakAmount);
 };

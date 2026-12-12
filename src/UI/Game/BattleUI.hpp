@@ -15,6 +15,7 @@ private:
     Session& session;   // owned by the caller; must outlive this BattleUI
     tui::Screen screen;
     size_t logStart = tui::logCount();   // the LOG panel shows output from this battle only
+    int allyCursor = 0;   // party slot under the cursor for ally-targeting abilities; the enemy cursor is battleWin's `target`
     std::vector<std::tuple<std::string, AbilityType>> buttons = {
         {"[Q] Basic", AbilityType::Basic},
         {"[E] Skill", AbilityType::Skill},

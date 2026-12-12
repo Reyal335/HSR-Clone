@@ -162,12 +162,13 @@ void partyCard(tui::Canvas card, Character* character, int slot, bool isActive, 
     statLine(card, 3, 10, "SPD", std::format("{:.0f}", character->getSpd()));
 
     // Health
-    const int hp = character->getHealth(), maxHp = character->getMaxHealth();
+    const int hp = character->getHealth(), maxHp = character->getMaxHealth(), shield = character->getShield();
     labelledBar(card, 4, "HP", hp, maxHp, theme::allyHp(hp, maxHp));
+    labelledBar(card, 5, "HP", shield, maxHp, theme::WHITE);
 
     // TODO: real energy
     const bool ultReady = DEMO_ENERGY[slot] >= DEMO_ENERGY_MAX;
-    labelledBar(card, 5, "EN", DEMO_ENERGY[slot], DEMO_ENERGY_MAX, ultReady ? theme::GOLD : theme::CYAN);
+    labelledBar(card, 6, "EN", DEMO_ENERGY[slot], DEMO_ENERGY_MAX, ultReady ? theme::GOLD : theme::CYAN);
 
     const std::string key = "[" + std::to_string(slot + 1) + "] ";
     int kx = 1 + card.text(6, 1, key, ultReady ? theme::GOLD : theme::FAINT, NCSTYLE_BOLD);
@@ -239,8 +240,14 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
     auto enemy = dynamic_cast<Enemy*>(combatant);
     auto& characters = session.getCharacters();
 
-    // Ally cursor constraint
-    if (targetGroup == Target::ALLY && cursor == 4) cursor = 3;
+    // Two independent cursors: `cursor` walks the enemy wave, `allyCursor` walks the
+    // party. Left/right moves whichever one the current ability targets; the other
+    // stays where it was.
+    const int lastEnemySlot = (int)currentWave.size() - 1;
+    const int lastAllySlot  = std::min((int)characters.size(), PARTY_SLOTS) - 1;
+    cursor     = std::clamp(cursor, 0, std::max(0, lastEnemySlot));
+    allyCursor = std::clamp(allyCursor, 0, std::max(0, lastAllySlot));
+    auto activeCursor = [&]() -> int& { return targetGroup == Target::ENEMY ? cursor : allyCursor; };
 
     // Action Bar
     auto& entityActionBar = session.getEntityActionBar();
@@ -280,7 +287,7 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
         } else {
             for (int i = 0; i < (int)characters.size(); i++) {
                 if (!characters[i]) continue;
-                if (cursor == i) {
+                if (allyCursor == i) {
                     allies.insert(i);
                 }
             }
@@ -412,6 +419,7 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
                     else                       x += bar.text(1, x, label, theme::TEXT, theme::CARD, NCSTYLE_NONE);
                     x += 2;
                 }
+                bar.text(1, 10, std::to_string(activeCursor()), theme::TEXT, theme::CARD, NCSTYLE_NONE);
 
                 // "SKILL POINTS  ◆ ◆ ◆ ◇ ◇  3/5", right-aligned
                 std::string count = std::to_string(session.getSkillPoints()) + "/" + std::to_string(MAX_SP);   // TODO: real skill points
@@ -532,13 +540,16 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
 
         // implement dedicated function characterChoice()
         switch(ch) {
-            case NCKEY_RIGHT:
-                cursor = std::min(cursor + 1, (targetGroup == Target::ENEMY ? (int)currentWave.size() - 1 : (int)characters.size() - 1));
-                if (targetGroup == Target::ALLY && cursor == 4) cursor = 3;
+            case NCKEY_RIGHT: {
+                int& c = activeCursor();
+                c = std::min(c + 1, std::max(0, targetGroup == Target::ENEMY ? lastEnemySlot : lastAllySlot));
                 break;
-            case NCKEY_LEFT:
-                cursor = std::max(0, cursor - 1);
+            }
+            case NCKEY_LEFT: {
+                int& c = activeCursor();
+                c = std::max(0, c - 1);
                 break;
+            }
             case 'Q':
             case 'q':
                 ability = character->getBasicInfo();
@@ -554,8 +565,13 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
             // The enter key pressed
             case NCKEY_ENTER: {
                 abilityInvoked = true;
+                Character* targetAlly;
+                if (targetGroup == Target::ENEMY) {
+                    targetAlly = nullptr;
+                } else targetAlly = characters[allyCursor].get();
+                
                 BattleContext battleContext = {
-                    character,  nullptr, currentWave, characters, targets
+                    character, targetAlly, currentWave, characters, targets
                 };
                 tui::logBreak();   // each action's messages start on a new LOG line
                 if (turn == CombatantTurn::ALLY) {

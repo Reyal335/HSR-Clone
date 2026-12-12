@@ -20,6 +20,7 @@ protected:
     int health;
     int atk;
     int def;
+    int lvl;
     double spd;
     double crit;
     double critDmg;
@@ -52,6 +53,7 @@ public:
     double getSpd() const;
     double getCrit() const;
     double getCritDmg() const;
+    double getDefMultiplier();
     int getShield() const;
     int getUltCharge() const;
     bool isAlive() const;

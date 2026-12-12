@@ -12,6 +12,7 @@
 #include "Status_Effect.hpp"
 #include "Ult.hpp"
 #include "../gameplay/BattleContext.hpp"
+#include "../gameplay/GameStructs.hpp"
 
 class BattleContext;
 
@@ -55,6 +56,8 @@ public:
     Skill* getSkillInfo() {
         return skill.get();
     }
+
+    void addShield(shieldBuff shield);
 
     virtual ~Character() = default;
     virtual void characterTakeTurn();

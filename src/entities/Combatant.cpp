@@ -53,6 +53,7 @@ void Combatant::resetCombatStats() {
 void Combatant::takeDamage(int damage) {
     if (damage <= 0 || !alive) return;
 
+    damage = getDefMultiplier() * damage;
     // Shield Gate
     if (shield != 0) {
         shield = std::max(0, health - damage);
@@ -63,6 +64,10 @@ void Combatant::takeDamage(int damage) {
         alive = health > 0;        
     }
 
+}
+
+double Combatant::getDefMultiplier() {
+    return 1 - (def / (def + 200 + 10 * lvl));
 }
 
 void Combatant::heal(int amount) {
