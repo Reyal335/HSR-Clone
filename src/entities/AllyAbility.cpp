@@ -1,7 +1,10 @@
 
 #include "AllyAbility.hpp"
+#include "Enemy.hpp"
 #include <algorithm>
 #include <random>
+
+class Enemy;
 
 int AllyAbility::critEngine(double damage, double critChance, double critDmg) {
     std::random_device rd;
@@ -12,3 +15,4 @@ int AllyAbility::critEngine(double damage, double critChance, double critDmg) {
 
     return static_cast<int>(damage * (1.0 + critDmg));
 }
+

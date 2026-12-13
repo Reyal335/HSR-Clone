@@ -1,13 +1,16 @@
 #include "VoidReaver.hpp"
+#include "../../entities/CharacterEnums.hpp"
 #include <memory>
+#include <vector>
 
 std::unique_ptr<EnemySkill> createVoidReaverSkill1();
 std::unique_ptr<EnemySkill> createVoidReaverSkill2();
+std::vector<Element> weaknesses = {Element::Physical, Element::Ice};
 
 VoidReaver::VoidReaver(std::string id_)
     : Enemy(id_, 
         "Void Ranger", 
-        Element::Physical, 
+        weaknesses, 
         163, 
         84, 
         62, 

@@ -15,6 +15,7 @@
 #include "../gameplay/GameStructs.hpp"
 
 class BattleContext;
+enum class EntityType;
 
 class Character : public Combatant {
 protected:
@@ -37,7 +38,9 @@ public:
               double baseCrit, int baseUltCharge)
         : Combatant(std::move(id), std::move(name), baseHealth, baseAtk, baseDef,
                     baseSpd, baseCrit, baseUltCharge),
-          path(path_), element(element_) {}
+          path(path_), element(element_) {
+            eType = EntityType::Ally;
+          }
 
     Element getElement() const;
 

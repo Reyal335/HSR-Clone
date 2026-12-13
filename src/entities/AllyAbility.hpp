@@ -5,6 +5,8 @@
 #include "Ability.hpp"
 #include "CharacterEnums.hpp"
 
+class Enemy;   // forward declaration only: including Enemy.hpp here creates an include cycle
+
 // Base for everything a playable character can do: Basic, Skill and Ult.
 //
 // Adds what only allies have on top of the shared Ability core:

@@ -29,6 +29,7 @@ public:
             if (!target) continue;
             target->takeDamage(critEngine(casterAtk, critChance, critDmg));
             std::cout << "Dan Heng used Cloudlancer Art: North Wind, dealing wind damage to " << target->getName();
+            target->reduceToughness(toughnessReduction, element);
         }
     }
 };

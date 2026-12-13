@@ -20,6 +20,7 @@ protected:
     AbilityType abilityType;
     Target target;
     std::string description;
+    
     // Bounces (For bounce skills). Defaults to 0 for non bounce skills;
     int extraBounce = 0;
 

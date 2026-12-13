@@ -1,7 +1,10 @@
 #pragma once
 #include <algorithm>
 
+#include "CharacterEnums.hpp"
 #include "Entity.hpp"
+
+enum class EntityType;
 
 // Shared battle state for anything that can participate in combat.
 class Combatant : public Entity {
@@ -32,6 +35,9 @@ protected:
     int distance = 10000;
     double baseActionValue;
     double actionLeft;
+
+    // Ally / Enemy / Memosprite
+    EntityType eType;
 
     Combatant(std::string id, std::string name,
               int baseHealth, int baseAtk, int baseDef, int baseSpd,

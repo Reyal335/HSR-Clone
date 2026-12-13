@@ -29,7 +29,9 @@ public:
             if (!target) continue;
             target->takeDamage(critEngine(casterAtk, critChance, critDmg));
             std::cout << "Natasha used Behind the Kindness, dealing physical damage to " << target->getName();
+            target->reduceToughness(toughnessReduction, element);
         }
+
     }
 };
 

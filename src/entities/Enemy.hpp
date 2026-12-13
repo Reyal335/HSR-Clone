@@ -14,6 +14,8 @@
 #include "../gameplay/BattleContext.hpp"
 
 class BattleContext;
+enum class EntityType;
+enum class Element : std::size_t;
 
 class Enemy : public Combatant {
 protected:
@@ -33,12 +35,17 @@ protected:
     std::vector<std::unique_ptr<StatusEffect>> status_effects;
 
 public:
-    Enemy(std::string id, std::string name, Element element_,
+    Enemy(std::string id, std::string name, std::vector<Element> elements,
           int baseHealth, int baseAtk, int baseDef, int baseSpd,
           int baseCrit, int baseUltCharge, int toughnessBar_)
         : Combatant(std::move(id), std::move(name), baseHealth, baseAtk, baseDef,
                     baseSpd, baseCrit, baseUltCharge),
-          element(element_), baseToughness(toughnessBar_) {}
+            baseToughness(toughnessBar_) {
+                for(const auto element : elements) {
+                    EnemyWeakness.set(static_cast<std::size_t>(element), true);
+                }
+                eType = EntityType::Enemy;
+          }
 
     void enemyTakeTurn();
     void reduceToughnessBar(int breakAmount);
@@ -68,7 +75,7 @@ public:
         toughnessBar = baseToughness;
     }
 
-    void reduceToughness();
+    void reduceToughness(int amount, Element element);
 
     void performSkill(size_t index, BattleContext& battleContext);
 

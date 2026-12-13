@@ -28,6 +28,7 @@ public:
             auto& target = battleContext.allEnemies[index];
             if (!target) continue;
             target->takeDamage(critEngine(casterAtk * 1.3, critChance, critDmg));
+            target->reduceToughness(toughnessReduction, element);
         }
         // TODO: on CRIT, apply the SPD reduction (needs a StatusEffect)
     }

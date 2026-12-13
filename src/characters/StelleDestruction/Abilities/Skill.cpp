@@ -29,6 +29,7 @@ public:
             double critDmg = battleContext.caster->getCritDmg();
             
             battleContext.allEnemies[target]->takeDamage(critEngine(atk * .50, critChance, critDmg)); // should change in the future depending on character level
+            battleContext.allEnemies[target]->reduceToughness(toughnessReduction, element);
         }
     }
 };

@@ -9,6 +9,11 @@ enum class AbilityType {
     EnemyUltimate
 };
 
+enum class EntityType {
+    Ally,
+    Enemy
+};
+
 enum class Element : std::size_t {
     Fire,
     Physical,

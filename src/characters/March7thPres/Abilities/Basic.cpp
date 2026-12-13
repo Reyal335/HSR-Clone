@@ -32,6 +32,7 @@ public:
             if (!target) continue;
             target->takeDamage(critEngine(casterAtk, critChance, critDmg));
             std::cout << "March 7th used Frigid Cold Arrow, Dealing ice damage to " << target->getName();
+            target->reduceToughness(toughnessReduction, element);
         }
     };
 };
