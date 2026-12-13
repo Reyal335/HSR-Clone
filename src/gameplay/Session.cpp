@@ -24,6 +24,7 @@ void Session::startSession(int nwaves, int nenemies) {
         for (int e = 0; e < nenemies; e++) {
             std::unique_ptr<VoidReaver> voidReaver = std::make_unique<VoidReaver>(generate_short_id(8));
             voidReaver->setActionValue();
+            voidReaver->resetToughness();
             enemyLineup->placeEnemy(std::move(voidReaver));
         }
         waves.push_back(std::move(enemyLineup));

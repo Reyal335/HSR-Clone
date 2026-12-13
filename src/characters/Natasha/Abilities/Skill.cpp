@@ -15,7 +15,8 @@ public:
         "Restores a single ally for 7%—11.2% of Natasha's Max HP plus 70—311.5. Restores the ally for another 4.8%—7.68% of Natasha's Max HP plus 48—213.6 at the beginning of each turn for 2 turn(s).",
         1,
         Target::ALLY,
-        -1
+        -1,
+        0    // Toughness reduction: heals an ally, hits no one
     ) {}
 
     void useSkill(BattleContext& battleContext) override {

@@ -1,8 +1,8 @@
 #include "VoidReaver.hpp"
 #include <memory>
 
-std::unique_ptr<Skill> createVoidReaverSkill1();
-std::unique_ptr<Skill> createVoidReaverSkill2();
+std::unique_ptr<EnemySkill> createVoidReaverSkill1();
+std::unique_ptr<EnemySkill> createVoidReaverSkill2();
 
 VoidReaver::VoidReaver(std::string id_)
     : Enemy(id_, 
@@ -13,7 +13,8 @@ VoidReaver::VoidReaver(std::string id_)
         62, 
         95, 
         0, 
-        60) {
+        60,
+        20) {
     // skill = createVoidReaverSkill();
     skills.push_back(std::move(createVoidReaverSkill1()));
     skills.push_back(std::move(createVoidReaverSkill2()));

@@ -2,7 +2,7 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
-enum class Element;
+enum class Element : std::size_t;
 class BattleContext;
 enum class Scope;
 enum class Target;
@@ -17,7 +17,9 @@ public:
         "Deals Physical DMG equal to 50%—110% of the Trailblazer's ATK to a single enemy",
         1,
         Target::ENEMY,
-        -1
+        -1,
+        20,  // Toughness reduction, main target
+        10   // Toughness reduction, adjacent targets
     ) {}
 
     void useSkill(BattleContext& battleContext) override {

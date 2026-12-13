@@ -24,7 +24,7 @@ set(OLD_GLOB
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/enemies/VoidReaver/Abilities/HuntingBlade.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/enemies/VoidReaver/Abilities/VortexLeap.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/enemies/VoidReaver/VoidReaver.cpp"
-  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Ability.cpp"
+  "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/AllyAbility.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Character.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/CharacterLineup.cpp"
   "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Combatant.cpp"

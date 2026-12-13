@@ -6,7 +6,19 @@ void Enemy::enemyTakeTurn() {
     std::cout << "do something";
 }
 
-void Enemy::reduceEnemyBreakBar(int breakAmount) {
+void Enemy::reduceToughnessBar(int breakAmount) {
     // TODO: proper modifiers
-    breakBar -= breakAmount;
+    toughnessBar -= breakAmount;
+}
+
+void Enemy::performSkill(size_t index, BattleContext& battleContext) {
+    if (EnemySkill* s = getSkillInfo(index)) s->use(battleContext);
+}
+
+bool Enemy::performUlt(BattleContext& battleContext) {
+    if (!ult) return false;
+    if (!ult->advanceCharge()) return false;   // still winding up
+    ult->use(battleContext);
+    ult->resetCharge();
+    return true;
 }

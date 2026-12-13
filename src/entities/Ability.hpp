@@ -3,11 +3,15 @@
 #include "CharacterEnums.hpp"
 #include "../helpers/magic_enum.hpp"
 
-enum class Element;
+enum class Element : std::size_t;
 enum class Scope;
 enum class AbilityType;
 enum class Target;
 
+// The core every ability shares, ally or enemy: what it's called, its element,
+// shape (scope), who it targets and its description. Ally-only mechanics
+// (Toughness reduction, SP, CRIT) live in AllyAbility; enemy-only ones in
+// EnemyAbility.
 class Ability {
 protected:
     std::string name;
@@ -16,16 +20,15 @@ protected:
     AbilityType abilityType;
     Target target;
     std::string description;
-    int spPrice;
     // Bounces (For bounce skills). Defaults to 0 for non bounce skills;
     int extraBounce = 0;
 
 
 public:
     Ability(std::string name_, Element element_, Scope scope_, 
-        std::string description_, AbilityType abilityType_, Target target_, int spPrice_) 
+        std::string description_, AbilityType abilityType_, Target target_) 
     : name(name_), element(element_), scope(scope_), description(description_), 
-    abilityType(abilityType_), target(target_), spPrice(spPrice_) {}
+    abilityType(abilityType_), target(target_) {}
 
     virtual ~Ability() = default;
 
@@ -56,10 +59,6 @@ public:
         return abilityType;
     }
 
-    int getSpPrice() {
-        return spPrice;
-    }
-
     Target getTarget() {
         return target;
     }
@@ -67,6 +66,4 @@ public:
     void setExtraBounce(int bounce) {
         extraBounce = bounce;
     }
-
-    int critEngine(double damage, double critChance, double critDmg);
 };

@@ -118,7 +118,7 @@ void enemyCard(tui::Canvas card, Enemy* enemy, const std::string& label, CardSta
     }
 
     labelledBar(card, 4, "HP", enemy->getHealth(), enemy->getMaxHealth(), theme::RED);
-    labelledBar(card, 5, "TG", DEMO_TOUGHNESS, DEMO_TOUGHNESS_MAX, theme::WHITE);   // TODO: real toughness
+    labelledBar(card, 5, "TG", enemy->getToughnessBar(), enemy->getMaxToughness(), theme::WHITE);   // TODO: real toughness
 
     if (!alive)                          card.text(6, 1, "× DEFEATED", theme::FAINT);
     else if (state == CardState::Acting) card.text(6, 1, "● ACTING", theme::GOLD, NCSTYLE_BOLD);
@@ -231,7 +231,7 @@ void enemyDetail(tui::Canvas& c, Enemy* enemy, const std::string& label, int slo
 enum class CombatantTurn;
 
 
-void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn, Ability* ability, std::unordered_set<int>& targets, 
+void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& cursor, bool& endTurn, AllyAbility* ability, std::unordered_set<int>& targets, 
     std::unordered_set<int>& allies, Target& targetGroup, bool& abilityInvoked, CombatantTurn& turn, Session& session) {
 
     targetGroup = ability->getTarget();
@@ -492,6 +492,7 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
                     case AbilityType::Basic:    info = character->getBasicInfo(); break;
                     case AbilityType::Skill:    info = character->getSkillInfo(); break;
                     case AbilityType::Ultimate:
+                    case AbilityType::EnemySkill:
                     case AbilityType::EnemyUltimate:
                         break;
                 }

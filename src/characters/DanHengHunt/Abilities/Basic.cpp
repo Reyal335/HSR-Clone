@@ -16,7 +16,8 @@ public:
         Scope::Single,
         "Deals Wind DMG equal to 50%—110% of Dan Heng's ATK to a single enemy.",
         Target::ENEMY,
-        1
+        1,
+        10   // Toughness reduction
     ) {}
 
     void useBasic(BattleContext& battleContext) override {

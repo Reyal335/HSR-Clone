@@ -7,7 +7,7 @@
 
 class BattleContext;
 enum class Scope;
-enum class Element;
+enum class Element : std::size_t;
 enum class Target;
 
 class StelleFarewellHit : public Basic {
@@ -18,7 +18,8 @@ public:
             Scope::Single,
             "Deals Physical DMG equal to 62.5%—137.5% of the Trailblazer's ATK to a single enemy and enemies adjacent to it.",
             Target::ENEMY,
-            1
+            1,
+            10   // Toughness reduction
         ) {
         }
 

@@ -121,9 +121,9 @@
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",
-  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\entities\\Ability.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\entities\\Ability.cpp",
-  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/Ability.cpp",
-  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/entities/Ability.cpp.obj"
+  "command": "D:\\msys64\\ucrt64\\bin\\g++.exe -ID:/UsersMigrate/Sam/Desktop/hsr-clone/src -std=gnu++20 -o CMakeFiles\\MyProject.dir\\src\\entities\\AllyAbility.cpp.obj -c D:\\UsersMigrate\\Sam\\Desktop\\hsr-clone\\src\\entities\\AllyAbility.cpp",
+  "file": "D:/UsersMigrate/Sam/Desktop/hsr-clone/src/entities/AllyAbility.cpp",
+  "output": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build/CMakeFiles/MyProject.dir/src/entities/AllyAbility.cpp.obj"
 },
 {
   "directory": "D:/UsersMigrate/Sam/Desktop/hsr-clone/build",

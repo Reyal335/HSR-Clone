@@ -1,4 +1,4 @@
-#include "../../../entities/Basic.hpp"
+#include "../../../entities/EnemySkill.hpp"
 #include <string>
 #include <iostream>
 #include "../../../entities/Enemy.hpp"
@@ -6,23 +6,22 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
-enum class Element;
+enum class Element : std::size_t;
 enum class Scope;
 enum class Target;
 
-class VortexLeap : public Skill {
+class VortexLeap : public EnemySkill {
 public:
-        VortexLeap() : Skill(
+        VortexLeap() : EnemySkill(
             "Vortex Leap", 
             Element::Imaginary, 
             Scope::Blast, 
             "Deals minor Imaginary DMG (150% ATK) to a single target and units adjacent to the target.",
-            0,
-            Target::ALLY,  
-            0
+            Target::ALLY,
+            10   // Energy each hit character regenerates (placeholder)
         ) {}
 
-        void useSkill(BattleContext& battleContext) override {
+        void use(BattleContext& battleContext) override {
             int casterAtk = battleContext.enemyCaster->getAtk();
 
             std::cout << "> Void Ranger uses Vortex Leap!" << std::endl;
@@ -35,6 +34,6 @@ public:
         }
 };
 
-std::unique_ptr<Skill> createVoidReaverSkill1() {
+std::unique_ptr<EnemySkill> createVoidReaverSkill1() {
     return std::make_unique<VortexLeap>();
 }

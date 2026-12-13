@@ -8,7 +8,7 @@
 
 
 class Basic;
-enum class Element;
+enum class Element : std::size_t;
 class BattleContext;
 enum class Scope;
 
@@ -20,7 +20,8 @@ public:
         Scope::Single,
         "Deals Ice DMG equal to 50%—110% of March 7th's ATK to a single enemy.",
         Target::ENEMY,
-        1
+        1,
+        10   // Toughness reduction
     ) {}
     void useBasic(BattleContext& battleContext) override {
         int casterAtk = battleContext.caster->getAtk();

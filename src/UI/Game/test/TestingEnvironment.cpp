@@ -102,7 +102,7 @@ void TestingEnvironment::displayWin() {
 
     // Default to Basic when game start
     int abilityHighlight = 0; 
-    Ability* currentAbility;
+    AllyAbility* currentAbility;
     Target target;
 
     if (turn == CombatantTurn::ALLY) {

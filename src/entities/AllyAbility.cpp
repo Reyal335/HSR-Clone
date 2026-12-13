@@ -1,9 +1,9 @@
 
-#include "Ability.hpp"
+#include "AllyAbility.hpp"
 #include <algorithm>
 #include <random>
 
-int Ability::critEngine(double damage, double critChance, double critDmg) {
+int AllyAbility::critEngine(double damage, double critChance, double critDmg) {
     std::random_device rd;
     std::mt19937 gen(rd());
     std::bernoulli_distribution chance(std::clamp(critChance, 0.0, 1.0));

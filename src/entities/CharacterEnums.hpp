@@ -1,20 +1,23 @@
 #pragma once
+#include <cstddef>
 
 enum class AbilityType {
     Basic,
     Skill,
     Ultimate,
+    EnemySkill,
     EnemyUltimate
 };
 
-enum class Element {
+enum class Element : std::size_t {
     Fire,
     Physical,
     Imaginary,
     Ice,
     Lightning,
     Wind,
-    Quantum
+    Quantum,
+    Count
 };
 
 enum class Path {

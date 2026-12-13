@@ -1,4 +1,4 @@
-#include "../../../entities/Basic.hpp"
+#include "../../../entities/EnemySkill.hpp"
 #include <string>
 #include <iostream>
 #include "../../../entities/Enemy.hpp"
@@ -6,26 +6,25 @@
 #include "../../../gameplay/BattleContext.hpp"
 #include "../../../entities/CharacterEnums.hpp"
 
-enum class Element;
+enum class Element : std::size_t;
 enum class Scope;
 enum class Target;
 
-class HuntingBlade : public Skill {
+class HuntingBlade : public EnemySkill {
 public:
-        HuntingBlade() : Skill(
+        HuntingBlade() : EnemySkill(
             "Hunting Blade", 
             Element::Imaginary, 
             Scope::Single, 
             "Deals minor Imaginary DMG (250% ATK) to a single target.",
-            0,
             Target::ALLY,
-            0
+            10   // Energy each hit character regenerates (placeholder)
         ) {}
 
-        void useSkill(BattleContext& battleContext) override {
+        void use(BattleContext& battleContext) override {
             int casterAtk = battleContext.enemyCaster->getAtk();
 
-            std::cout << "> Void Ranger uses Vortex Leap!" << std::endl;
+            std::cout << "> Void Ranger uses Hunting Blade!" << std::endl;
             for (int index : battleContext.Targets) {
                 auto& target = battleContext.allAllies[index];
                 if (!target) continue;
@@ -35,6 +34,6 @@ public:
         }
 };
 
-std::unique_ptr<Skill> createVoidReaverSkill2() {
+std::unique_ptr<EnemySkill> createVoidReaverSkill2() {
     return std::make_unique<HuntingBlade>();
 }
