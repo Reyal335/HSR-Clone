@@ -20,6 +20,8 @@ public:
 
     void useSkill(BattleContext& battleContext) override {
         // TODO: heal battleContext.primaryAllyTarget (Character needs a heal() and a max HP getter)
+        auto& caster = battleContext.caster;
+        battleContext.primaryAllyTarget->heal((caster->getMaxHealth() * 0.07) + 70);
         // TODO: apply the 2 turn heal over time (needs a StatusEffect)
     }
 };

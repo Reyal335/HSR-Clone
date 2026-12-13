@@ -39,7 +39,7 @@ void Combatant::updateSpd(int newSpd) {
 
 void Combatant::resetCombatStats() {
     maxHealth = baseHealth;
-    health = baseHealth;
+    health = baseHealth - 80;
     atk = baseAtk;
     def = baseDef;
     spd = baseSpd;
