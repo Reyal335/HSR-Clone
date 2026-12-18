@@ -57,3 +57,9 @@ void ActionBar::updateAV(double av) {
         combatant->calculateActionValue(av);
     }
 }
+
+void ActionBar::removeDefeatedEnemies() {
+    std::erase_if(queue, [](Combatant* c) {
+        return dynamic_cast<Enemy*>(c) && !c->isAlive();
+    });
+}

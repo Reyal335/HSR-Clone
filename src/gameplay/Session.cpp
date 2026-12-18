@@ -69,8 +69,13 @@ EnemyLineup* Session::getWaveNow() {
     return waves[waveNow].get();
 }
 
-void Session::setNextWave() {
+// Session.cpp: returns false when there are no waves left
+bool Session::setNextWave() {
+    actionBar.removeDefeatedEnemies();      // must come before waveClear()
+    if (!getWaveNow()->waveClear()) return true;
+    if (waveNow + 1 >= waves.size()) return false;
     waveNow++;
+    return true;
 }
 
 ActionBar& Session::getEntityActionBar() {

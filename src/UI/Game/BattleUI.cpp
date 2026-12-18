@@ -257,6 +257,7 @@ void BattleUI::battleWin(Combatant* combatant, int& abilityHighlight, int& curso
     // Wave slot of an enemy in the current wave, or -1.
     auto slotOf = [&](const Combatant* c) {
         for (int i = 0; i < (int)currentWave.size(); i++) {
+            
             if (currentWave[i].get() == c) return i;
         }
         return -1;

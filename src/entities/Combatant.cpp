@@ -66,6 +66,7 @@ void Combatant::takeDamage(int damage) {
 
 }
 
+
 double Combatant::getDefMultiplier() {
     return 1 - (def / (def + 200 + 10 * lvl));
 }

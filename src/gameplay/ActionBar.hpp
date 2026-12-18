@@ -26,6 +26,8 @@ public:
     // Happens after every turn
     void sortCombatants();
     
+    void removeDefeatedEnemies();
+
     // Happens Before sorting combatants
     void updateAV(double av);    
 };

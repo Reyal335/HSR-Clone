@@ -40,7 +40,7 @@ public:
     EnemyLineup* getWaveNow();
     std::vector<std::unique_ptr<EnemyLineup>>& getWaves();
 
-    void setNextWave();
+    bool setNextWave();
     ActionBar& getEntityActionBar();
     int& getSkillPoints();
 };

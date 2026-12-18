@@ -129,6 +129,11 @@ void TestingEnvironment::displayWin() {
             abilityInvoked = false;
             endTurn = false;          
             
+            if (!session.setNextWave()) {
+                gameDone = true;
+                break;
+            }
+
             // get the next character first
             // character->endTurn(int actionSteps)  
             auto recent = actionBar.getQueue().front();

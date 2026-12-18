@@ -31,4 +31,7 @@ public:
     size_t getCount();
 
     std::array<std::unique_ptr<Enemy>, 5>& getLineup();
+
+    // Can advance the wave
+    bool waveClear ();
 };

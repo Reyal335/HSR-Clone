@@ -11,7 +11,7 @@ VoidReaver::VoidReaver(std::string id_)
     : Enemy(id_, 
         "Void Ranger", 
         weaknesses, 
-        163, 
+        300, 
         84, 
         62, 
         95, 

@@ -77,3 +77,15 @@ std::array<std::unique_ptr<Enemy>, 5>& EnemyLineup::getLineup() {
 size_t EnemyLineup::getCount() {
     return count;
 }
+
+
+
+bool EnemyLineup::waveClear() {
+    for (auto& enemy : slots) {
+        if (enemy && !enemy->isAlive()) {   // null check
+            enemy.reset();
+            count--;
+        }
+    }
+    return count == 0;
+}
